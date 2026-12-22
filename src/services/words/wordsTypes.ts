@@ -8,6 +8,12 @@ export interface Word {
   created_at: string;
 }
 
+export interface ImportResult {
+  added: number;
+  duplicates: number;
+  invalid: number;
+}
+
 export type SortFieldType = "word" | "meaning";
 export type SortDirectionType = "asc" | "desc";
 

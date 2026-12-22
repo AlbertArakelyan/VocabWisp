@@ -1,7 +1,8 @@
 use tauri::State;
 
+use crate::csv_import;
 use crate::db::{self, DbState};
-use crate::models::{GetWordsParams, Settings, Topic, Word};
+use crate::models::{GetWordsParams, ImportResult, Settings, Topic, Word};
 use crate::scheduler::NotificationScheduler;
 
 #[tauri::command]
@@ -13,6 +14,12 @@ pub fn add_word(
 ) -> Result<(), String> {
     let conn = state.0.lock().map_err(|e| e.to_string())?;
     db::add_word(&conn, &word, &meaning, &topic)
+}
+
+#[tauri::command]
+pub fn import_words(state: State<'_, DbState>, csv: String) -> Result<ImportResult, String> {
+    let mut conn = state.0.lock().map_err(|e| e.to_string())?;
+    csv_import::import_words(&mut conn, &csv)
 }
 
 #[tauri::command]

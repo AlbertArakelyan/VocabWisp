@@ -22,6 +22,14 @@ pub struct Word {
     pub created_at: String,
 }
 
+/// Row counts of a CSV import.
+#[derive(Debug, Serialize)]
+pub struct ImportResult {
+    pub added: usize,
+    pub duplicates: usize,
+    pub invalid: usize,
+}
+
 #[derive(Debug, Serialize)]
 pub struct Topic {
     pub id: i64,

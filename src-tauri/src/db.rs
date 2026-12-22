@@ -51,6 +51,20 @@ pub fn add_word(conn: &Connection, word: &str, meaning: &str, topic: &str) -> Re
     Ok(())
 }
 
+pub fn get_all_word_names(conn: &Connection) -> Result<Vec<String>, String> {
+    let mut stmt = conn
+        .prepare("SELECT word FROM words")
+        .map_err(|e| e.to_string())?;
+
+    let words = stmt
+        .query_map([], |row| row.get(0))
+        .map_err(|e| e.to_string())?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())?;
+
+    Ok(words)
+}
+
 pub fn update_word(conn: &Connection, id: i64, word: &str, meaning: &str) -> Result<(), String> {
     conn.execute(
         "UPDATE words SET word = ?1, meaning = ?2 WHERE id = ?3",
