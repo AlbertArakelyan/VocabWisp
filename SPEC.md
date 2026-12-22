@@ -2,7 +2,7 @@
 
 ## About
 
-VocabWisp is a desktop vocabulary learning app that sends spaced-repetition notifications to help users memorize new words. It originated as a Telegram bot prototype and is being rebuilt as a cross-platform desktop application.
+VocabWisp is a desktop vocabulary learning app that helps users memorize new words by sending them as notifications. It originated as a Telegram bot prototype and is being rebuilt as a cross-platform desktop application.
 
 ## Tech Stack
 
@@ -39,11 +39,15 @@ Core CRUD functionality for managing vocabulary.
 - SQLite database backend for persistent storage
 - React frontend with DaisyUI components
 
-### Round 2 — System Notifications ❌
+### Round 2 — System Notifications ✅
 
 Send vocabulary reminders as native OS notifications while the app is running.
 
-- Integrate a cross-platform Rust notification library (Windows, macOS, Linux)
-- Schedule notifications based on spaced-repetition intervals
+- Native notifications on Windows, macOS and Linux through `tauri-plugin-notification`
+- Send a random word from the active topics at a fixed interval
 - Deliver vocabulary words as system-level desktop notifications
-- Respect user settings for notification frequency and timing
+- Respect user settings for notification frequency
+
+### Round 3 — Spaced Repetition ❌
+
+- Choose which word to send, and when, based on spaced-repetition intervals instead of at random

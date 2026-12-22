@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-VocabWisp is a vocabulary learning desktop app built with **Tauri v2 + React 19 + TypeScript**. It sends spaced-repetition notifications to help users memorize new words. It originated as a Telegram bot prototype (see `example/index.js`) and has been rebuilt as a cross-platform desktop app.
+VocabWisp is a vocabulary learning desktop app built with **Tauri v2 + React 19 + TypeScript**. It helps users memorize new words by sending them as notifications at a chosen interval. Each notification shows a random word from the active topics; spaced repetition is planned but not implemented. It originated as a Telegram bot prototype (see `example/index.js`) and has been rebuilt as a cross-platform desktop app.
 
 See `SPEC.md` for the full specification and development roadmap.
 

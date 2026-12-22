@@ -1,134 +1,67 @@
-# VocabWisp Desktop
+<div align="center">
+  <img src="./public/vocabwisp_logo_1024_square.png" alt="VocabWisp" width="138" height="138">
+  <h1>VocabWisp</h1>
+  <div align="center">
+    <img src="https://img.shields.io/github/v/release/AlbertArakelyan/VocabWisp?color=blue&style=flat-square" alt="Latest release">
+    <img src="https://img.shields.io/badge/language-Rust%20%7C%20TypeScript-orange?style=flat-square" alt="Language">
+    <img src="https://img.shields.io/badge/platforms-Windows,%20macOS,%20Linux-green?style=flat-square" alt="Platforms">
+    <img src="https://img.shields.io/github/license/AlbertArakelyan/VocabWisp?style=flat-square" alt="License">
+    <img src="https://img.shields.io/github/downloads/AlbertArakelyan/VocabWisp/total.svg?style=flat-square" alt="Downloads">
+  </div>
+  <p>
+    A small desktop app that helps you memorize new words, for Windows, macOS, and Linux. <br>
+    Add the words you're learning, and VocabWisp sends them to you as notifications during the day.
+  </p>
+</div>
 
-VocabWisp Desktop is a cross-platform vocabulary learning application. It helps users collect and organize words they want to memorize, grouped by topics, and will eventually deliver spaced-repetition reminders as native system notifications.
+<div align="center">
+  <img src="./resources/vocabwisp-screenshot.png" alt="VocabWisp main screen with the word form and a list of topics" width="800">
+</div>
 
-The project started as a Telegram bot (see `example/`) and has been rewritten as a standalone desktop app using Tauri, React, and Rust.
+## <img height="18" src="https://octicons-col.vercel.app/sparkle/c0392b"> Features
 
-## Prerequisites
+- **Learn while you work**: a word, its meaning and its topic pop up as a notification, as often as you like
+- **Organized**: group words by topic, and switch topics on or off depending on what you're learning
+- **Easy to manage**: search, sort, edit and delete the words in any topic
+- **Out of the way**: close the window and VocabWisp keeps running in the tray
+- **Private**: your words stay on your computer, with no account and no cloud
 
-Before running the project, make sure you have the following installed:
+## <img height="18" src="https://octicons-col.vercel.app/download/c0392b"> Installation & Setup
 
-- **Node.js** (v18 or later) — [nodejs.org](https://nodejs.org/)
-- **Yarn** (v1.x) — install via `npm install -g yarn`
-- **Rust** (stable toolchain) — [rustup.rs](https://rustup.rs/)
-- **Tauri v2 system dependencies** — platform-specific native libraries required by Tauri. See the official guide: [Tauri v2 Prerequisites](https://v2.tauri.app/start/prerequisites/)
+1. Download the installer for your system from [GitHub Releases](https://github.com/AlbertArakelyan/VocabWisp/releases/latest):
 
-## Installation
+   | System | File |
+   | --- | --- |
+   | Windows | `VocabWisp_<version>_x64-setup.exe` |
+   | Mac with Apple Silicon | `VocabWisp_<version>_aarch64.dmg` |
+   | Mac with Intel | `VocabWisp_<version>_x64.dmg` |
+   | Linux (Debian, Ubuntu) | `VocabWisp_<version>_amd64.deb` |
 
-Clone the repository and install frontend dependencies:
+2. Open the downloaded file and follow the steps
+3. Open VocabWisp
 
-```bash
-git clone https://github.com/AlbertArakelyan/VocabWisp.git vocabwisp-desktop
-cd vocabwisp-desktop
-yarn install
-```
+> For detailed instructions, including what to do if your system shows a warning, check [resources/INSTALLATION.md](./resources/INSTALLATION.md).
 
-Rust dependencies (defined in `src-tauri/Cargo.toml`) are fetched automatically on the first build.
+## <img height="18" src="https://octicons-col.vercel.app/rocket/c0392b"> Getting Started
 
-## Running
+1. On the **Words** page, add a word, its meaning and a topic
+2. Switch the topic on under **Topics**. New topics start switched off, and you only get words from topics that are on
+3. In **Settings**, choose how often you want a word, turn on **Receive vocabulary pings**, and click **Save Settings**
 
-**Development mode** (recommended):
+That's it. Click a topic's name whenever you want to see or change its words. To stop VocabWisp completely, right-click its tray icon and choose **Quit**.
 
-```bash
-yarn tauri dev
-```
+## <img height="18" src="https://octicons-col.vercel.app/project-roadmap/c0392b"> Roadmap
 
-This launches the Tauri native window alongside the Vite dev server with hot-reload on port 1420.
+- [x] Add words and group them by topic
+- [x] Search, sort, edit and delete words
+- [x] Notifications at an interval you choose
+- [x] Keep running in the tray
+- [ ] Spaced repetition, so words come back at the right time instead of at random
 
-**Frontend only** (no native window):
+## <img height="18" src="https://octicons-col.vercel.app/code/c0392b"> Development
 
-```bash
-yarn dev
-```
+Want to build VocabWisp yourself or work on the code? See [DEV_README.md](./DEV_README.md).
 
-Useful for working on the UI without compiling Rust on every change.
+## <img height="18" src="https://octicons-col.vercel.app/law/c0392b"> License
 
-**Production build:**
-
-```bash
-yarn tauri build
-```
-
-Produces a distributable binary for your platform.
-
-**macOS universal build:**
-
-`yarn tauri build` on a Mac only produces a binary for that Mac's own architecture. Build a universal binary instead, so a single DMG runs natively on both Apple Silicon and Intel Macs and users never have to know which one they own.
-
-Run this on an Apple Silicon Mac. Both Rust targets are required even though you are already on ARM, because the universal build compiles each half and merges them.
-
-```bash
-rustup target add aarch64-apple-darwin x86_64-apple-darwin
-
-yarn tauri build --target universal-apple-darwin
-```
-
-The `.app` and `.dmg` land under `src-tauri/target/universal-apple-darwin/release/bundle/`.
-
-macOS builds are ad-hoc signed through `bundle.macOS.signingIdentity` in `tauri.conf.json`, set to the `-` pseudo-identity. That is what lets the app launch on Apple Silicon without a paid Apple Developer certificate. It is not notarization, so a first launch still goes through System Settings, Privacy & Security, Open Anyway. See [Tauri's ad-hoc signing docs](https://v2.tauri.app/distribute/sign/macos/#ad-hoc-signing).
-
-Check the result before publishing:
-
-```bash
-lipo -archs "src-tauri/target/universal-apple-darwin/release/bundle/macos/VocabWisp.app/Contents/MacOS/VocabWisp"
-codesign -dv --verbose=4 "src-tauri/target/universal-apple-darwin/release/bundle/macos/VocabWisp.app"
-```
-
-`lipo` should report both `x86_64` and `arm64`. `codesign` should report a signature rather than `code object is not signed at all`.
-
-## Tech Stack
-
-### Frontend
-
-The user interface is built with **React 19** and **TypeScript**, bundled by **Vite**.
-
-- **React Router DOM 7** handles client-side routing between the Words and Settings pages.
-- **Tailwind CSS 4** provides utility-first styling.
-- **DaisyUI 5** supplies pre-built UI components on top of Tailwind (cards, buttons, navbars, toggles, etc.).
-- The frontend communicates with the Rust backend through Tauri's `invoke` IPC mechanism — every database operation is a Rust function called from JavaScript.
-
-### Backend
-
-The backend is written in **Rust** and runs inside the **Tauri v2** shell. It handles all data persistence and will later manage notification scheduling.
-
-- **rusqlite 0.31** (with the `bundled` feature) provides an embedded SQLite database. The `bundled` flag compiles SQLite from source as part of the Rust build, so there is no need to install SQLite separately on the host system. The database file (`vocabwisp.db`) is created at first launch in the app's data directory.
-- Database access is wrapped in a `Mutex<Connection>` managed as Tauri state, which ensures thread-safe access from async command handlers.
-- **serde** and **serde_json** handle serialization between Rust structs and the JSON payloads sent to the frontend.
-
-The SQLite schema consists of three tables:
-
-| Table | Purpose |
-|---|---|
-| `words` | Vocabulary entries with word, meaning, topic, repetition tracking (times_shown, last_shown) |
-| `topics` | Unique topic names with an active/inactive toggle |
-| `settings` | Notification interval (in minutes) and global active flag |
-
-### Security
-
-Tauri v2 uses a capabilities-based permission model. The main window has `core:default`, `notification:default`, and permission to create and focus the About window. The About window has only `core:default` and permission to close itself.
-
-## Project Structure
-
-```
-vocabwisp-desktop/
-├── src/                    # React frontend
-│   ├── pages/              # WordsPage, SettingsPage
-│   ├── App.tsx             # Router and navigation
-│   ├── types.ts            # Shared TypeScript interfaces
-│   └── main.tsx            # Entry point
-├── src-tauri/              # Rust backend
-│   ├── src/
-│   │   ├── lib.rs          # Tauri app setup and command registration
-│   │   ├── commands.rs     # IPC command handlers
-│   │   ├── db.rs           # SQLite schema, queries, and connection
-│   │   └── models.rs       # Data structs (Topic, Settings)
-│   ├── capabilities/       # Tauri v2 permission definitions
-│   └── tauri.conf.json     # App config (identifier, window, build hooks)
-├── example/                # Original Telegram bot prototype (reference only)
-├── SPEC.md                 # Feature specification and development roadmap
-└── CLAUDE.md               # AI assistant context for this codebase
-```
-
-## License
-
-This project is currently unlicensed. A license will be added in a future release.
+Published under the [MIT License](./LICENSE). Feel free to use it and contribute.
