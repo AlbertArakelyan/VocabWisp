@@ -36,6 +36,7 @@
    | Mac with Apple Silicon | `VocabWisp_<version>_aarch64.dmg` |
    | Mac with Intel | `VocabWisp_<version>_x64.dmg` |
    | Linux (Debian, Ubuntu) | `VocabWisp_<version>_amd64.deb` |
+   | Linux (other distributions) | `VocabWisp_<version>_amd64.AppImage` |
 
 2. Open the downloaded file and follow the steps
 3. Open VocabWisp

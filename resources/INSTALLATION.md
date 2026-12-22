@@ -30,6 +30,20 @@
 
 3. Open VocabWisp
 
+### Linux (other distributions)
+
+1. Download the latest `VocabWisp_<version>_amd64.AppImage` from [GitHub Releases](https://github.com/AlbertArakelyan/VocabWisp/releases/latest)
+2. Make it executable and run it from a terminal in the folder you downloaded it to:
+
+   ```bash
+   chmod +x VocabWisp_<version>_amd64.AppImage
+   ./VocabWisp_<version>_amd64.AppImage
+   ```
+
+3. If it reports that FUSE is missing, install FUSE 2 from your package manager (the package is usually called `fuse2`, `fuse-libs` or `libfuse2`)
+
+The AppImage doesn't install anything. Keep the file somewhere permanent and open it whenever you want to start VocabWisp.
+
 ## Not getting notifications?
 
 - In **Settings**, check that **Receive vocabulary pings** is on, and click **Save Settings**

@@ -72,7 +72,7 @@ Three tables:
 ### Other
 
 - **`example/`** — Original Telegram bot prototype. Uses Telegraf + sqlite3. Kept as domain reference, not part of the Tauri build.
-- **`.github/workflows/release.yml`** — Builds the `.deb`, `.exe` and both `.dmg` installers when a GitHub release is published. Before a release, bump the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `package.json` and `src/constants/app.ts`.
+- **`.github/workflows/release.yml`** — Builds the `.deb`, `.AppImage`, `.exe` and both `.dmg` installers when a GitHub release is published. Before a release, bump the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `package.json` and `src/constants/app.ts`.
 - **`src-tauri/capabilities/default.json`** — Tauri v2 permissions for the main window: `core:default`, `notification:default`, plus creating and focusing the About window
 - **`tauri.conf.json`** — App identifier: `com.albertarakelyan.vocabwisp`, window 800×600
 

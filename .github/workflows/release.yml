@@ -1,7 +1,8 @@
 name: Release
 
 # Builds the installers and attaches them to the GitHub release:
-#   VocabWisp_<version>_amd64.deb, VocabWisp_<version>_x64-setup.exe,
+#   VocabWisp_<version>_amd64.deb, VocabWisp_<version>_amd64.AppImage,
+#   VocabWisp_<version>_x64-setup.exe,
 #   VocabWisp_<version>_x64.dmg (Intel Macs), VocabWisp_<version>_aarch64.dmg (Apple Silicon Macs)
 # <version> comes from src-tauri/tauri.conf.json, so bump it there before tagging.
 # Both .dmg builds are ad-hoc signed through bundle.macOS.signingIdentity "-" in tauri.conf.json.
@@ -29,9 +30,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: linux-deb
+          - name: linux-deb-appimage
             platform: ubuntu-22.04
-            args: --bundles deb
+            args: --bundles deb,appimage
           - name: windows-nsis
             platform: windows-latest
             args: --bundles nsis
@@ -56,7 +57,7 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
 
       - name: Set up Node
         uses: actions/setup-node@v4

@@ -80,7 +80,7 @@ codesign -dv --verbose=4 "src-tauri/target/universal-apple-darwin/release/bundle
 2. Commit and push to `main`.
 3. Publish a GitHub release tagged `v<version>`.
 
-`.github/workflows/release.yml` then builds the `.deb`, `.exe` and both `.dmg` installers (one per Mac architecture) and attaches them to the release.
+`.github/workflows/release.yml` then builds the `.deb`, `.AppImage`, `.exe` and both `.dmg` installers (one per Mac architecture) and attaches them to the release.
 
 ## Tech Stack
 
