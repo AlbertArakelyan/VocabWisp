@@ -76,7 +76,7 @@ const SettingsPage = () => {
 
             <div className="flex items-center gap-4">
               <Button type="submit">Save Settings</Button>
-              {saved && <span className="text-success font-medium">Saved!</span>}
+              {saved && <span className="text-success-content font-medium">Saved!</span>}
             </div>
           </form>
         </div>

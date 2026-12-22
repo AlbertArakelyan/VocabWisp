@@ -112,7 +112,7 @@ const WordsTable = ({ topicId }: IWordsTableProps) => {
                     <button
                       type="button"
                       onClick={() => toggleSort(col.field)}
-                      className="inline-flex items-center gap-1 cursor-pointer hover:text-primary"
+                      className="inline-flex items-center gap-1 cursor-pointer hover:text-primary-content"
                     >
                       {col.label}
                       {sortIcon(col.field)}
@@ -134,6 +134,7 @@ const WordsTable = ({ topicId }: IWordsTableProps) => {
                         size="sm"
                         styleType="ghost"
                         shape="square"
+                        className="text-primary-content"
                         aria-label="Edit word"
                         icon={<Pencil size={16} />}
                         onClick={() => setEditingWord(w)}
@@ -144,6 +145,7 @@ const WordsTable = ({ topicId }: IWordsTableProps) => {
                         styleType="ghost"
                         shape="square"
                         variant="error"
+                        className="text-error-content"
                         aria-label="Delete word"
                         icon={<Trash2 size={16} />}
                         onClick={() => setDeletingWord(w)}

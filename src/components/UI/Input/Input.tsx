@@ -86,7 +86,7 @@ const Input: FC<IInputProps> = ({
         fieldControl
       )}
       {error && (
-        <p className="text-error text-sm absolute top-full mt-1">{error}</p>
+        <p className="text-error-content text-sm absolute top-full mt-1">{error}</p>
       )}
     </div>
   );

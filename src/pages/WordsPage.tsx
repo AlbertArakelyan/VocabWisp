@@ -113,7 +113,7 @@ const WordsPage = () => {
                 <div className="card-body flex-row items-center justify-between p-4">
                   <Link
                     to={`/wordbook/${t.id}`}
-                    className="link link-primary font-medium truncate"
+                    className="link text-primary-content font-medium truncate"
                   >
                     {t.topic}
                   </Link>

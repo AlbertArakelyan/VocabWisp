@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-  themes: emerald --default;
+  themes: pastel --default;
 }
 
 /* Desktop-app feel: block text selection globally, but keep it on text inputs. */

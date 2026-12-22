@@ -22,7 +22,7 @@ const Toggle: FC<IToggleProps> = ({
   const variantClass = useMemo(() => {
     const mapping: Record<ToggleVariantType, string> = {
       default: '',
-      primary: 'toggle-primary',
+      primary: 'toggle-primary checked:bg-primary checked:text-primary-content',
       secondary: 'toggle-secondary',
       accent: 'toggle-accent',
       neutral: 'toggle-neutral',
