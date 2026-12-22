@@ -20,7 +20,7 @@ pub fn init(conn: &Connection) -> Result<(), String> {
         CREATE TABLE IF NOT EXISTS topics (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             topic TEXT UNIQUE,
-            is_active BOOLEAN DEFAULT 0
+            is_active BOOLEAN DEFAULT 1
         );
 
         CREATE TABLE IF NOT EXISTS settings (
@@ -35,8 +35,9 @@ pub fn init(conn: &Connection) -> Result<(), String> {
 }
 
 pub fn add_word(conn: &Connection, word: &str, meaning: &str, topic: &str) -> Result<(), String> {
+    // New topics start switched on. An existing topic keeps its current state.
     conn.execute(
-        "INSERT OR IGNORE INTO topics (topic, is_active) VALUES (?1, 0)",
+        "INSERT OR IGNORE INTO topics (topic, is_active) VALUES (?1, 1)",
         [topic],
     )
     .map_err(|e| e.to_string())?;
@@ -206,4 +207,25 @@ pub fn update_word_shown(conn: &Connection, word_id: i64) -> Result<(), String> 
     .map_err(|e| e.to_string())?;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_topics_start_active_and_keep_their_state() {
+        let conn = Connection::open_in_memory().unwrap();
+        init(&conn).unwrap();
+
+        add_word(&conn, "hello", "bonjour", "general").unwrap();
+        assert!(get_topics(&conn).unwrap()[0].is_active);
+        assert!(get_random_word(&conn).unwrap().is_some());
+
+        // Adding a word to a switched-off topic must not switch it back on.
+        toggle_topic(&conn, "general").unwrap();
+        add_word(&conn, "bye", "au revoir", "general").unwrap();
+        assert!(!get_topics(&conn).unwrap()[0].is_active);
+        assert!(get_random_word(&conn).unwrap().is_none());
+    }
 }

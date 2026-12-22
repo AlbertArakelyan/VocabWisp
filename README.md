@@ -45,10 +45,9 @@
 ## <img height="18" src="https://octicons-col.vercel.app/rocket/c0392b"> Getting Started
 
 1. On the **Words** page, add a word, its meaning and a topic
-2. Switch the topic on under **Topics**. New topics start switched off, and you only get words from topics that are on
-3. In **Settings**, choose how often you want a word, turn on **Receive vocabulary pings**, and click **Save Settings**
+2. In **Settings**, choose how often you want a word, turn on **Receive vocabulary pings**, and click **Save Settings**
 
-That's it. Click a topic's name whenever you want to see or change its words. To stop VocabWisp completely, right-click its tray icon and choose **Quit**.
+That's it. You get words from every topic that's switched on, and new topics start on. Switch a topic off on the **Words** page to pause it, or click its name to see and change its words. To stop VocabWisp completely, right-click its tray icon and choose **Quit**.
 
 ## <img height="18" src="https://octicons-col.vercel.app/project-roadmap/c0392b"> Roadmap
 
