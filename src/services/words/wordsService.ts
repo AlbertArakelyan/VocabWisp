@@ -1,0 +1,17 @@
+import { invoke } from "@tauri-apps/api/core";
+import { Word, IGetWordsParams } from "./wordsTypes";
+
+// Thin IPC wrappers — no try/catch here. Callers handle .then/.catch so they
+// can decide how to surface errors (toast, console, state, etc.).
+
+export const getWords = (params: IGetWordsParams): Promise<Word[]> =>
+  invoke<Word[]>("get_words", { params });
+
+export const addWord = (word: string, meaning: string, topic: string): Promise<void> =>
+  invoke<void>("add_word", { word, meaning, topic });
+
+export const updateWord = (id: number, word: string, meaning: string): Promise<void> =>
+  invoke<void>("update_word", { id, word, meaning });
+
+export const deleteWord = (id: number): Promise<void> =>
+  invoke<void>("delete_word", { id });
