@@ -33,7 +33,7 @@ React frontend bundled with Vite. The main window's entry is `index.html` → `m
 - **`App.tsx`** — Root component with React Router routes and the toast container
 - **`components/layouts/MainLayout/MainLayout.tsx`** — Navbar (Words / Settings links, About button) and page outlet
 - **`components/AboutWindow.tsx`** — Contents of the About window
-- **`pages/WordsPage.tsx`** — Add vocabulary words (word/meaning/topic), view and toggle topics
+- **`pages/WordsPage.tsx`** — Add vocabulary words (word/meaning/topic), upload words from CSV, view and toggle topics
 - **`pages/WordbookPage/`** — Words of a single topic in a table with search, sorting, edit and delete
 - **`pages/SettingsPage.tsx`** — Configure notification interval (1–1440 min) and active status
 - **`components/UI/`** — Reusable UI components (Button, ConfirmationModal, Input, Modal, Toggle), each in its own folder with `ComponentName.tsx` and `types.ts`. See `.claude/skills/ui-component-creation/SKILL.md` for conventions.
@@ -48,6 +48,7 @@ Rust backend with Tauri v2. Entry: `main.rs` → `lib.rs::run()`.
 - **`lib.rs`** — Tauri app builder: registers plugins and commands, enforces a single instance, and hides the main window to the tray on close
 - **`commands.rs`** — Tauri IPC commands:
   - `add_word` — add a vocabulary word with meaning and topic
+  - `import_words` — add words from CSV text, skipping words that already exist in any topic (case-insensitive)
   - `get_words` — list a topic's words with search and sorting
   - `update_word` — edit a word and its meaning
   - `delete_word` — delete a word
@@ -58,7 +59,8 @@ Rust backend with Tauri v2. Entry: `main.rs` → `lib.rs::run()`.
 - **`scheduler.rs`** — Background thread that sends a word notification at the configured interval
 - **`tray.rs`** — Tray icon and its Open / Quit menu
 - **`db.rs`** — SQLite schema and queries (`vocabwisp.db`)
-- **`models.rs`** — Rust structs for `Word`, `Topic`, `Settings`, `GetWordsParams`
+- **`csv_import.rs`** — CSV parsing and duplicate checks for `import_words`
+- **`models.rs`** — Rust structs for `Word`, `ImportResult`, `Topic`, `Settings`, `GetWordsParams`
 
 ### Database Schema (SQLite)
 

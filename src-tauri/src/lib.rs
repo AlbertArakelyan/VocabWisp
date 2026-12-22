@@ -1,4 +1,5 @@
 mod commands;
+mod csv_import;
 mod db;
 mod models;
 mod scheduler;
@@ -59,6 +60,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::add_word,
+            commands::import_words,
             commands::get_words,
             commands::update_word,
             commands::delete_word,

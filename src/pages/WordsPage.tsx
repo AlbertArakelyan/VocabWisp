@@ -1,8 +1,9 @@
-import { useState, useEffect, FormEvent } from "react";
+import { useState, useEffect, useRef, ChangeEvent, FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
+import { Upload } from "lucide-react";
 import { Topic } from "../services/topics/topicsTypes";
-import { addWord } from "../services/words/wordsService";
+import { addWord, importWords } from "../services/words/wordsService";
 import { getTopics, toggleTopic } from "../services/topics/topicsService";
 import Button from "../components/UI/Button/Button";
 import Input from "../components/UI/Input/Input";
@@ -14,6 +15,8 @@ const WordsPage = () => {
   const [topic, setTopic] = useState("general");
   const [topics, setTopics] = useState<Topic[]>([]);
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchTopics = async () => {
     try {
@@ -43,6 +46,40 @@ const WordsPage = () => {
       toast.error("Failed to add word");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      const bytes = await file.arrayBuffer();
+      let csv: string;
+      try {
+        // `fatal` rejects other encodings instead of saving garbled words.
+        csv = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      } catch {
+        toast.error("Couldn't read the file. Save it as CSV UTF-8 and try again.");
+        return;
+      }
+
+      const { added, duplicates, invalid } = await importWords(csv);
+      const summary = [`Words added: ${added}`];
+      if (duplicates > 0) summary.push(`duplicates skipped: ${duplicates}`);
+      if (invalid > 0) summary.push(`rows without a word or meaning skipped: ${invalid}`);
+      toast(summary.join(", "), { type: added > 0 ? "success" : "info" });
+
+      await fetchTopics();
+    } catch (err) {
+      console.error("Failed to import words:", err);
+      toast.error("Failed to upload words");
+    } finally {
+      // Lets the same file be picked again.
+      input.value = "";
+      setUploading(false);
     }
   };
 
@@ -97,6 +134,33 @@ const WordsPage = () => {
               {loading ? "Adding..." : "Add Word"}
             </Button>
           </form>
+        </div>
+      </div>
+
+      <div className="card bg-base-200 shadow-sm">
+        <div className="card-body">
+          <h2 className="card-title">Upload from CSV</h2>
+          <p className="text-base-content/60">
+            Use the columns word, meaning, topic. Words without a topic go to
+            "general", and words you already have are skipped.
+          </p>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            aria-label="CSV file"
+            onChange={handleFileChange}
+          />
+          <Button
+            type="button"
+            className="self-start"
+            icon={<Upload size={18} />}
+            isLoading={uploading}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {uploading ? "Uploading..." : "Upload CSV"}
+          </Button>
         </div>
       </div>
 

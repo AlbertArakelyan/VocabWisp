@@ -49,9 +49,20 @@
 
 That's it. You get words from every topic that's switched on, and new topics start on. Switch a topic off on the **Words** page to pause it, or click its name to see and change its words. To stop VocabWisp completely, right-click its tray icon and choose **Quit**.
 
+To add many words at once, use **Upload from CSV** on the **Words** page. The file needs the columns word, meaning and topic:
+
+```csv
+word,meaning,topic
+hello,bonjour,French
+hola,hello,Spanish
+```
+
+The header row is optional, and words without a topic go to `general`. Words you already have, in any topic, are skipped, and upper and lower case count as the same.
+
 ## <img height="18" src="https://octicons-col.vercel.app/project-roadmap/c0392b"> Roadmap
 
 - [x] Add words and group them by topic
+- [x] Upload words from a CSV file
 - [x] Search, sort, edit and delete words
 - [x] Notifications at an interval you choose
 - [x] Keep running in the tray
