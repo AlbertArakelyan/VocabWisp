@@ -13,8 +13,9 @@ pub fn add_word(
     word: String,
     meaning: String,
     topic: String,
+    description: String,
 ) -> Result<(), String> {
-    state.with_conn(|conn| db::add_word(conn, &word, &meaning, &topic))
+    state.with_conn(|conn| db::add_word(conn, &word, &meaning, &topic, &description))
 }
 
 #[tauri::command]
@@ -38,8 +39,9 @@ pub fn update_word(
     id: i64,
     word: String,
     meaning: String,
+    description: String,
 ) -> Result<(), String> {
-    state.with_conn(|conn| db::update_word(conn, id, &word, &meaning))
+    state.with_conn(|conn| db::update_word(conn, id, &word, &meaning, &description))
 }
 
 #[tauri::command]

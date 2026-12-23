@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import MarkdownEditor from "../../../components/MarkdownEditor/MarkdownEditor";
 import { Button } from "../../../components/UI/Button";
 import { Input } from "../../../components/UI/Input";
 import { Modal } from "../../../components/UI/Modal";
@@ -9,6 +10,7 @@ import { IWordEditModalProps } from "./types";
 const WordEditModal = ({ word, onClose, onSaved }: IWordEditModalProps) => {
   const [wordText, setWordText] = useState("");
   const [meaning, setMeaning] = useState("");
+  const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
 
   // Sync the form with the word being edited whenever it changes.
@@ -16,6 +18,7 @@ const WordEditModal = ({ word, onClose, onSaved }: IWordEditModalProps) => {
     if (word) {
       setWordText(word.word);
       setMeaning(word.meaning);
+      setDescription(word.description);
     }
   }, [word]);
 
@@ -23,7 +26,7 @@ const WordEditModal = ({ word, onClose, onSaved }: IWordEditModalProps) => {
     if (!word || !wordText.trim() || !meaning.trim()) return;
 
     setSaving(true);
-    updateWord(word.id, wordText.trim(), meaning.trim())
+    updateWord(word.id, wordText.trim(), meaning.trim(), description.trim())
       .then(() => {
         onSaved();
         onClose();
@@ -63,6 +66,11 @@ const WordEditModal = ({ word, onClose, onSaved }: IWordEditModalProps) => {
           label="Meaning"
           value={meaning}
           onChange={(e) => setMeaning(e.target.value)}
+        />
+        <MarkdownEditor
+          label="Description (optional)"
+          value={description}
+          onValueChange={setDescription}
         />
       </div>
     </Modal>

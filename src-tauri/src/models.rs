@@ -20,6 +20,8 @@ pub struct Word {
     pub times_shown: i64,
     pub last_shown: Option<String>,
     pub created_at: String,
+    /// Markdown. Empty when the word has none.
+    pub description: String,
 }
 
 /// Row counts of a CSV import.

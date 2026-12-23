@@ -107,7 +107,7 @@ The SQLite schema consists of two tables:
 
 | Table | Purpose |
 |---|---|
-| `words` | Vocabulary entries with word, meaning, topic, repetition tracking (times_shown, last_shown) |
+| `words` | Vocabulary entries with word, meaning, topic, description (Markdown), repetition tracking (times_shown, last_shown) |
 | `topics` | Unique topic names with an active/inactive toggle |
 
 ### Security

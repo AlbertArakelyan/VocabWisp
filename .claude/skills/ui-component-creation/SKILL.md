@@ -36,6 +36,7 @@ The conventions here differ on purpose from the rest of `src/` (named exports, `
 | `Slider`, `SliderRow` | Picking a number in a range | `value`, `onValueChange`, `min`, `max`, `step`, `label`. The row also has `title` and `valueText` |
 | `Spinner` | Unknown progress | `size`: `small`, `large`. `label` |
 | `Tabs` | Switching between views | `items`, `value`, `onValueChange`, `label` |
+| `Textarea` | Multi-line text field. Needs an `aria-label` or a label with `htmlFor` | none |
 | `Toast` | Short message. Feature code calls `showToast` from `src/lib/toast.ts` instead | `message`, `action`, `onDismiss` |
 | `Toggle` | On and off switch | `checked`, `onCheckedChange`, `label` |
 
@@ -100,7 +101,7 @@ type ModalProps = Omit<React.ComponentProps<'div'>, 'title'> & { title: React.Re
 - Buttons set `type = 'button'`, so they never submit a form by accident. A submit button passes `type="submit"`.
 - Add a `/** ... */` comment to each prop that isn't obvious from its name.
 - Anything with a value is controlled. The parent owns the state.
-- Text fields are the exception: `Input` keeps the native `value` and `onChange(event)`.
+- Text fields are the exception: `Input` and `Textarea` keep the native `value` and `onChange(event)`.
 
 ### Spreading the rest
 

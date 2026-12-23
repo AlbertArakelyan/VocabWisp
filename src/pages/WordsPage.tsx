@@ -4,6 +4,7 @@ import { Upload } from "lucide-react";
 import { Topic } from "../services/topics/topicsTypes";
 import { addWord, importWords } from "../services/words/wordsService";
 import { getTopics, toggleTopic } from "../services/topics/topicsService";
+import MarkdownEditor from "../components/MarkdownEditor/MarkdownEditor";
 import { BoxedList, Row } from "../components/UI/BoxedList";
 import { Button } from "../components/UI/Button";
 import { Card } from "../components/UI/Card";
@@ -16,6 +17,7 @@ const WordsPage = () => {
   const [word, setWord] = useState("");
   const [meaning, setMeaning] = useState("");
   const [topic, setTopic] = useState("general");
+  const [description, setDescription] = useState("");
   const [topics, setTopics] = useState<Topic[]>([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -40,9 +42,15 @@ const WordsPage = () => {
 
     setLoading(true);
     try {
-      await addWord(word.trim(), meaning.trim(), topic.trim() || "general");
+      await addWord(
+        word.trim(),
+        meaning.trim(),
+        topic.trim() || "general",
+        description.trim()
+      );
       setWord("");
       setMeaning("");
+      setDescription("");
       await fetchTopics();
     } catch (err) {
       console.error("Failed to add word:", err);
@@ -129,6 +137,12 @@ const WordsPage = () => {
               onChange={(e) => setTopic(e.target.value)}
             />
           </div>
+          <MarkdownEditor
+            label="Description (optional)"
+            placeholder="e.g. example sentences with the word"
+            value={description}
+            onValueChange={setDescription}
+          />
           <Button type="submit" variant="accent" disabled={loading}>
             {loading ? "Adding..." : "Add Word"}
           </Button>
@@ -138,8 +152,9 @@ const WordsPage = () => {
       <Card>
         <h2 className="mb-1 text-title-4">Upload from CSV</h2>
         <p className="mb-3 text-fg-dim">
-          Use the columns word, meaning, topic. Words without a topic go to
-          "general", and words you already have are skipped.
+          Use the columns word, meaning, topic, description. The last two are
+          optional. Words without a topic go to "general", and words you already
+          have are skipped.
         </p>
         <input
           ref={fileInputRef}

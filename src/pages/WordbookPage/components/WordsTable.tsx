@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo, useCallback, ReactNode } from "react";
+import { useState, useEffect, useMemo, useCallback, Fragment, ReactNode } from "react";
 import { Search, ChevronUp, ChevronDown, ArrowUpDown, Pencil, Trash2 } from "lucide-react";
+import MarkdownText from "../../../components/MarkdownText/MarkdownText";
 import { Card } from "../../../components/UI/Card";
 import { ConfirmationModal } from "../../../components/UI/ConfirmationModal";
 import { IconButton } from "../../../components/UI/IconButton";
@@ -20,6 +21,8 @@ const WordsTable = ({ topicId }: IWordsTableProps) => {
   const [sortDirection, setSortDirection] = useState<SortDirectionType>("asc");
   const [words, setWords] = useState<Word[]>([]);
   const [loading, setLoading] = useState(true);
+  // The word whose description is shown.
+  const [expandedId, setExpandedId] = useState<number | null>(null);
   const [editingWord, setEditingWord] = useState<Word | null>(null);
   const [deletingWord, setDeletingWord] = useState<Word | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -124,18 +127,38 @@ const WordsTable = ({ topicId }: IWordsTableProps) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-separator">
-              {words.map((w) => (
-                <tr key={w.id} className="transition-colors duration-150 hover:bg-fg/5">
-                  <td className="px-3 py-1.5 font-bold">{w.word}</td>
-                  <td className="px-3 py-1.5">{w.meaning}</td>
-                  <td className="px-3 py-1.5">
-                    <div className="flex justify-end gap-1">
-                      <IconButton icon={Pencil} label="Edit word" onClick={() => setEditingWord(w)} />
-                      <IconButton icon={Trash2} label="Delete word" onClick={() => setDeletingWord(w)} />
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {words.map((w) => {
+                const isExpanded = w.id === expandedId && w.description !== "";
+                return (
+                  <Fragment key={w.id}>
+                    <tr className="transition-colors duration-150 hover:bg-fg/5">
+                      <td className="px-3 py-1.5 font-bold">{w.word}</td>
+                      <td className="px-3 py-1.5">{w.meaning}</td>
+                      <td className="px-3 py-1.5">
+                        <div className="flex justify-end gap-1">
+                          {w.description && (
+                            <IconButton
+                              icon={isExpanded ? ChevronUp : ChevronDown}
+                              label={isExpanded ? "Hide description" : "Show description"}
+                              aria-expanded={isExpanded}
+                              onClick={() => setExpandedId(isExpanded ? null : w.id)}
+                            />
+                          )}
+                          <IconButton icon={Pencil} label="Edit word" onClick={() => setEditingWord(w)} />
+                          <IconButton icon={Trash2} label="Delete word" onClick={() => setDeletingWord(w)} />
+                        </div>
+                      </td>
+                    </tr>
+                    {isExpanded && (
+                      <tr>
+                        <td colSpan={columns.length + 1} className="px-3 py-3">
+                          <MarkdownText>{w.description}</MarkdownText>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
 

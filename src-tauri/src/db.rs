@@ -29,6 +29,7 @@ pub fn init(conn: &Connection) -> Result<(), String> {
             word TEXT NOT NULL,
             meaning TEXT NOT NULL,
             topic TEXT DEFAULT 'general',
+            description TEXT NOT NULL DEFAULT '',
             times_shown INTEGER DEFAULT 0,
             last_shown DATETIME,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -43,7 +44,19 @@ pub fn init(conn: &Connection) -> Result<(), String> {
     .map_err(|e| e.to_string())
 }
 
-/// Whether the tables from `init` are there. Only reads.
+/// Adds what databases from older versions are missing.
+pub fn migrate(conn: &Connection) -> Result<(), String> {
+    // Added after 0.4.0.
+    if conn.prepare("SELECT description FROM words").is_err() {
+        conn.execute_batch("ALTER TABLE words ADD COLUMN description TEXT NOT NULL DEFAULT ''")
+            .map_err(|e| e.to_string())?;
+    }
+
+    Ok(())
+}
+
+/// Whether this is a VocabWisp database of any version, so columns that
+/// `migrate` adds are not checked. Only reads.
 pub fn has_schema(conn: &Connection) -> bool {
     [
         "SELECT id, word, meaning, topic, times_shown, last_shown, created_at FROM words",
@@ -53,7 +66,13 @@ pub fn has_schema(conn: &Connection) -> bool {
     .all(|sql| conn.prepare(sql).is_ok())
 }
 
-pub fn add_word(conn: &Connection, word: &str, meaning: &str, topic: &str) -> Result<(), String> {
+pub fn add_word(
+    conn: &Connection,
+    word: &str,
+    meaning: &str,
+    topic: &str,
+    description: &str,
+) -> Result<(), String> {
     // New topics start switched on. An existing topic keeps its current state.
     conn.execute(
         "INSERT OR IGNORE INTO topics (topic, is_active) VALUES (?1, 1)",
@@ -62,8 +81,8 @@ pub fn add_word(conn: &Connection, word: &str, meaning: &str, topic: &str) -> Re
     .map_err(|e| e.to_string())?;
 
     conn.execute(
-        "INSERT INTO words (word, meaning, topic) VALUES (?1, ?2, ?3)",
-        [word, meaning, topic],
+        "INSERT INTO words (word, meaning, topic, description) VALUES (?1, ?2, ?3, ?4)",
+        [word, meaning, topic, description],
     )
     .map_err(|e| e.to_string())?;
 
@@ -84,10 +103,16 @@ pub fn get_all_word_names(conn: &Connection) -> Result<Vec<String>, String> {
     Ok(words)
 }
 
-pub fn update_word(conn: &Connection, id: i64, word: &str, meaning: &str) -> Result<(), String> {
+pub fn update_word(
+    conn: &Connection,
+    id: i64,
+    word: &str,
+    meaning: &str,
+    description: &str,
+) -> Result<(), String> {
     conn.execute(
-        "UPDATE words SET word = ?1, meaning = ?2 WHERE id = ?3",
-        rusqlite::params![word, meaning, id],
+        "UPDATE words SET word = ?1, meaning = ?2, description = ?3 WHERE id = ?4",
+        rusqlite::params![word, meaning, description, id],
     )
     .map_err(|e| e.to_string())?;
 
@@ -135,7 +160,7 @@ pub fn toggle_topic(conn: &Connection, topic: &str) -> Result<bool, String> {
 pub fn get_random_word(conn: &Connection) -> Result<Option<Word>, String> {
     let mut stmt = conn
         .prepare(
-            "SELECT w.id, w.word, w.meaning, w.topic, w.times_shown, w.last_shown, w.created_at
+            "SELECT w.id, w.word, w.meaning, w.topic, w.times_shown, w.last_shown, w.created_at, w.description
              FROM words w
              JOIN topics t ON w.topic = t.topic
              WHERE t.is_active = 1
@@ -154,6 +179,7 @@ pub fn get_random_word(conn: &Connection) -> Result<Option<Word>, String> {
                 times_shown: row.get(4)?,
                 last_shown: row.get(5)?,
                 created_at: row.get(6)?,
+                description: row.get(7)?,
             })
         })
         .optional()
@@ -178,7 +204,7 @@ pub fn get_words_by_topic(conn: &Connection, params: &GetWordsParams) -> Result<
     // still bound (?2) so it stays injection-safe.
     let search = params.search.as_deref().unwrap_or("").trim();
     let sql = format!(
-        "SELECT id, word, meaning, topic, times_shown, last_shown, created_at
+        "SELECT id, word, meaning, topic, times_shown, last_shown, created_at, description
          FROM words
          WHERE topic = (SELECT topic FROM topics WHERE id = ?1)
            AND word LIKE '%' || ?2 || '%'
@@ -198,6 +224,7 @@ pub fn get_words_by_topic(conn: &Connection, params: &GetWordsParams) -> Result<
                 times_shown: row.get(4)?,
                 last_shown: row.get(5)?,
                 created_at: row.get(6)?,
+                description: row.get(7)?,
             })
         })
         .map_err(|e| e.to_string())?
@@ -226,13 +253,13 @@ mod tests {
         let conn = Connection::open_in_memory().unwrap();
         init(&conn).unwrap();
 
-        add_word(&conn, "hello", "bonjour", "general").unwrap();
+        add_word(&conn, "hello", "bonjour", "general", "").unwrap();
         assert!(get_topics(&conn).unwrap()[0].is_active);
         assert!(get_random_word(&conn).unwrap().is_some());
 
         // Adding a word to a switched-off topic must not switch it back on.
         toggle_topic(&conn, "general").unwrap();
-        add_word(&conn, "bye", "au revoir", "general").unwrap();
+        add_word(&conn, "bye", "au revoir", "general", "").unwrap();
         assert!(!get_topics(&conn).unwrap()[0].is_active);
         assert!(get_random_word(&conn).unwrap().is_none());
     }

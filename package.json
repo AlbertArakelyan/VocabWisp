@@ -16,7 +16,9 @@
     "lucide-react": "^1.7.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.14.0",
+    "remark-breaks": "^4.0.0",
     "tailwindcss": "^4.2.2"
   },
   "devDependencies": {

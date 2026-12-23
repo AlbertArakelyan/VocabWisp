@@ -3,6 +3,8 @@ export interface Word {
   word: string;
   meaning: string;
   topic: string;
+  // Markdown. Empty when the word has none.
+  description: string;
   times_shown: number;
   last_shown: string | null;
   created_at: string;
