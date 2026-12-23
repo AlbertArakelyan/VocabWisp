@@ -48,6 +48,16 @@ Send vocabulary reminders as native OS notifications while the app is running.
 - Deliver vocabulary words as system-level desktop notifications
 - Respect user settings for notification frequency
 
-### Round 3 — Spaced Repetition ❌
+### Round 3 — Multiple Databases ✅
+
+Keep words in separate database files, similar to Obsidian vaults.
+
+- Create a database from Settings: type a name and choose a folder with the native picker
+- Names allow only letters, numbers, dashes and underscores, and existing files are never overwritten
+- Open existing database files and switch between recent ones, one at a time
+- Reopen the last database at launch, and ask for one when there is none
+- Notification settings are shared by all databases
+
+### Round 4 — Spaced Repetition ❌
 
 - Choose which word to send, and when, based on spaced-repetition intervals instead of at random

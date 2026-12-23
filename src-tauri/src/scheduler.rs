@@ -3,28 +3,27 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use rusqlite::Connection;
 use tauri::AppHandle;
 use tauri_plugin_notification::NotificationExt;
 
-use crate::db;
+use crate::config::ConfigStore;
+use crate::db::{self, DbState};
 
 pub struct NotificationScheduler {
     wake_tx: Sender<()>,
 }
 
 impl NotificationScheduler {
-    pub fn new(app_handle: AppHandle, db_conn: Arc<Mutex<Connection>>) -> Self {
+    pub fn new(app_handle: AppHandle, config: Arc<Mutex<ConfigStore>>, db: DbState) -> Self {
         let (wake_tx, wake_rx) = mpsc::channel::<()>();
 
         thread::spawn(move || {
             loop {
                 let (interval_minutes, is_active) = {
-                    let conn = db_conn.lock().unwrap();
-                    match db::get_settings(&conn) {
-                        Ok(settings) => (settings.interval_minutes, settings.is_active),
-                        Err(_) => (60, true),
-                    }
+                    let config = config.lock().unwrap();
+                    // The file can be edited by hand, so keep the value usable.
+                    let interval = config.get().interval_minutes.clamp(1, 1440);
+                    (interval, config.get().is_active)
                 };
 
                 if !is_active {
@@ -45,17 +44,20 @@ impl NotificationScheduler {
                     Err(RecvTimeoutError::Disconnected) => break,
                 }
 
-                let word_opt = {
-                    let conn = db_conn.lock().unwrap();
-                    db::get_random_word(&conn).ok().flatten()
-                };
+                // One lock for both steps, so that switching databases can't
+                // happen in between. Without an open database there is no word.
+                let word_opt = db
+                    .with_conn(|conn| {
+                        let word = db::get_random_word(conn)?;
+                        if let Some(word) = &word {
+                            let _ = db::update_word_shown(conn, word.id);
+                        }
+                        Ok(word)
+                    })
+                    .ok()
+                    .flatten();
 
                 if let Some(word) = word_opt {
-                    {
-                        let conn = db_conn.lock().unwrap();
-                        let _ = db::update_word_shown(&conn, word.id);
-                    }
-
                     let body = format!("{}\n[{}]", word.meaning, word.topic);
 
                     let _ = app_handle

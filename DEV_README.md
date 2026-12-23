@@ -97,21 +97,22 @@ The user interface is built with **React 19** and **TypeScript**, bundled by **V
 
 The backend is written in **Rust** and runs inside the **Tauri v2** shell. It handles all data persistence and schedules the word notifications.
 
-- **rusqlite 0.31** (with the `bundled` feature) provides an embedded SQLite database. The `bundled` flag compiles SQLite from source as part of the Rust build, so there is no need to install SQLite separately on the host system. The database file (`vocabwisp.db`) is created at first launch in the app's data directory.
-- Database access is wrapped in a `Mutex<Connection>` managed as Tauri state, which ensures thread-safe access from async command handlers.
+- **rusqlite 0.31** (with the `bundled` feature) provides an embedded SQLite database. The `bundled` flag compiles SQLite from source as part of the Rust build, so there is no need to install SQLite separately on the host system. Users create the database files themselves, in any folder. One is open at a time.
+- Database access is wrapped in a `Mutex` managed as Tauri state (empty while no database is open), which ensures thread-safe access from async command handlers.
+- App settings and the list of recent databases are saved in `settings.json` in the app's data directory, and are shared by all databases.
+- **tauri-plugin-dialog** opens the native file and folder pickers. Keep its npm package and Rust crate on the same minor version, or the Tauri CLI refuses to build.
 - **serde** and **serde_json** handle serialization between Rust structs and the JSON payloads sent to the frontend.
 
-The SQLite schema consists of three tables:
+The SQLite schema consists of two tables:
 
 | Table | Purpose |
 |---|---|
 | `words` | Vocabulary entries with word, meaning, topic, repetition tracking (times_shown, last_shown) |
 | `topics` | Unique topic names with an active/inactive toggle |
-| `settings` | Notification interval (in minutes) and global active flag |
 
 ### Security
 
-Tauri v2 uses a capabilities-based permission model. The main window has `core:default`, `notification:default`, and permission to create and focus the About window. The About window has only `core:default` and permission to close itself.
+Tauri v2 uses a capabilities-based permission model. The main window has `core:default`, `notification:default`, `dialog:allow-open`, and permission to create and focus the About window. The About window has only `core:default` and permission to close itself.
 
 ## Project Structure
 
@@ -128,6 +129,8 @@ vocabwisp-desktop/
 │   ├── src/
 │   │   ├── lib.rs          # Tauri app setup and command registration
 │   │   ├── commands.rs     # IPC command handlers
+│   │   ├── config.rs       # App settings (settings.json)
+│   │   ├── databases.rs    # Creates, opens and switches database files
 │   │   ├── db.rs           # SQLite schema, queries, and connection
 │   │   ├── models.rs       # Data structs (Word, Topic, Settings)
 │   │   ├── scheduler.rs    # Sends word notifications at the chosen interval

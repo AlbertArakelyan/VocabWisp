@@ -1,9 +1,26 @@
 use rusqlite::{Connection, OptionalExtension};
 use std::sync::{Arc, Mutex};
 
-use crate::models::{GetWordsParams, Settings, Topic, Word};
+use crate::models::{GetWordsParams, Topic, Word};
 
-pub struct DbState(pub Arc<Mutex<Connection>>);
+pub struct OpenDatabase {
+    pub path: String,
+    pub conn: Connection,
+}
+
+/// The one open database, or `None` until the user creates or opens one.
+pub struct DbState(pub Arc<Mutex<Option<OpenDatabase>>>);
+
+impl DbState {
+    pub fn with_conn<T>(
+        &self,
+        run: impl FnOnce(&mut Connection) -> Result<T, String>,
+    ) -> Result<T, String> {
+        let mut current = self.0.lock().map_err(|e| e.to_string())?;
+        let database = current.as_mut().ok_or("No database is open")?;
+        run(&mut database.conn)
+    }
+}
 
 pub fn init(conn: &Connection) -> Result<(), String> {
     conn.execute_batch(
@@ -21,17 +38,19 @@ pub fn init(conn: &Connection) -> Result<(), String> {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             topic TEXT UNIQUE,
             is_active BOOLEAN DEFAULT 1
-        );
-
-        CREATE TABLE IF NOT EXISTS settings (
-            id INTEGER PRIMARY KEY,
-            interval_minutes INTEGER DEFAULT 60,
-            is_active BOOLEAN DEFAULT 0
-        );
-
-        INSERT OR IGNORE INTO settings (id, interval_minutes, is_active) VALUES (1, 60, 0);",
+        );",
     )
     .map_err(|e| e.to_string())
+}
+
+/// Whether the tables from `init` are there. Only reads.
+pub fn has_schema(conn: &Connection) -> bool {
+    [
+        "SELECT id, word, meaning, topic, times_shown, last_shown, created_at FROM words",
+        "SELECT id, topic, is_active FROM topics",
+    ]
+    .iter()
+    .all(|sql| conn.prepare(sql).is_ok())
 }
 
 pub fn add_word(conn: &Connection, word: &str, meaning: &str, topic: &str) -> Result<(), String> {
@@ -111,31 +130,6 @@ pub fn toggle_topic(conn: &Connection, topic: &str) -> Result<bool, String> {
         .map_err(|e| e.to_string())?;
 
     Ok(changes > 0)
-}
-
-pub fn get_settings(conn: &Connection) -> Result<Settings, String> {
-    conn.query_row("SELECT id, interval_minutes, is_active FROM settings WHERE id = 1", [], |row| {
-        Ok(Settings {
-            id: row.get(0)?,
-            interval_minutes: row.get(1)?,
-            is_active: row.get::<_, i64>(2)? != 0,
-        })
-    })
-    .map_err(|e| e.to_string())
-}
-
-pub fn update_settings(
-    conn: &Connection,
-    interval_minutes: i64,
-    is_active: bool,
-) -> Result<(), String> {
-    conn.execute(
-        "UPDATE settings SET interval_minutes = ?1, is_active = ?2 WHERE id = 1",
-        rusqlite::params![interval_minutes, is_active],
-    )
-    .map_err(|e| e.to_string())?;
-
-    Ok(())
 }
 
 pub fn get_random_word(conn: &Connection) -> Result<Option<Word>, String> {

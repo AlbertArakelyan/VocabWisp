@@ -30,7 +30,7 @@ The conventions here differ on purpose from the rest of `src/` (named exports, `
 | `HeaderBar` | Top bar of a window | `title`, `subtitle`, `start`, `end` |
 | `IconButton` | Button with only an icon | `icon`, `label`, `variant`: `flat`, `default`, `accent`. `circular`, `pressed` |
 | `Input` | Single-line text or number field | `label`, `icon` |
-| `Modal` | Dialog over a dimmed window | `isOpen`, `onClose`, `title`, `actions` |
+| `Modal` | Dialog over a dimmed window | `isOpen`, `onClose` (leave out to make it impossible to close), `title`, `actions` |
 | `ProgressBar` | Known progress | `value` (0 to 1), `label` |
 | `Sidebar`, `SidebarRow` | Side navigation | `heading`. `label`, `subtitle`, `icon`, `selected`, `suffix`, `action` |
 | `Slider`, `SliderRow` | Picking a number in a range | `value`, `onValueChange`, `min`, `max`, `step`, `label`. The row also has `title` and `valueText` |

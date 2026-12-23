@@ -38,8 +38,20 @@ pub struct Topic {
 }
 
 #[derive(Debug, Serialize)]
+pub struct DatabaseInfo {
+    pub name: String,
+    pub path: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Databases {
+    pub current: Option<DatabaseInfo>,
+    /// Last opened first.
+    pub recent: Vec<DatabaseInfo>,
+}
+
+#[derive(Debug, Serialize)]
 pub struct Settings {
-    pub id: i64,
     pub interval_minutes: i64,
     pub is_active: bool,
 }

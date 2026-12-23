@@ -1,12 +1,16 @@
 mod commands;
+mod config;
 mod csv_import;
+mod databases;
 mod db;
 mod models;
 mod scheduler;
+#[cfg(test)]
+mod test_utils;
 mod tray;
 
+use config::{ConfigState, ConfigStore};
 use db::DbState;
-use rusqlite::Connection;
 use scheduler::NotificationScheduler;
 use std::sync::{Arc, Mutex};
 use tauri::Manager;
@@ -28,6 +32,7 @@ pub fn run() {
 
     builder
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .on_window_event(|window, event| {
             // Closing the main window minimizes the app to the tray instead of
             // quitting; "Quit" in the tray menu is the real exit.
@@ -44,16 +49,23 @@ pub fn run() {
             let data_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
 
-            let db_path = data_dir.join("vocabwisp.db");
-            let conn = Connection::open(&db_path)
-                .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
+            let config = ConfigStore::load(data_dir.join("settings.json"));
 
-            db::init(&conn).map_err(|e| Box::<dyn std::error::Error>::from(e))?;
+            // Reopen the last database. If that fails, or there is none yet,
+            // the frontend asks the user to create or open one.
+            let database = config
+                .get()
+                .recent_databases
+                .first()
+                .and_then(|path| databases::open(path).ok());
 
-            let db_arc = Arc::new(Mutex::new(conn));
-            app.manage(DbState(db_arc.clone()));
+            let config = Arc::new(Mutex::new(config));
+            let database = Arc::new(Mutex::new(database));
+            app.manage(ConfigState(config.clone()));
+            app.manage(DbState(database.clone()));
 
-            let scheduler = NotificationScheduler::new(app.handle().clone(), db_arc);
+            let scheduler =
+                NotificationScheduler::new(app.handle().clone(), config, DbState(database));
             app.manage(scheduler);
 
             Ok(())
@@ -66,6 +78,9 @@ pub fn run() {
             commands::delete_word,
             commands::get_topics,
             commands::toggle_topic,
+            commands::get_databases,
+            commands::create_database,
+            commands::open_database,
             commands::get_settings,
             commands::update_settings,
         ])
