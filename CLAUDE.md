@@ -32,7 +32,7 @@ Package manager is **yarn** (yarn.lock present).
 React frontend bundled with Vite. The main window's entry is `index.html` → `main.tsx` → `App.tsx`. The About window is a separate Tauri window with its own entry: `about.html` → `about.tsx`.
 
 - **`App.tsx`** — Root component with React Router routes and the `Toaster`
-- **`components/layouts/MainLayout/MainLayout.tsx`** — Header bar (Words / Settings tabs, About button) and page outlet. Loads the databases, renders pages only while one is open, and passes `IMainLayoutContext` to them through the outlet
+- **`components/layouts/MainLayout/MainLayout.tsx`** — Header bar (open database name, Words / Settings tabs, About button) and page outlet. Loads the databases, renders pages only while one is open, and passes `IMainLayoutContext` to them through the outlet
 - **`components/DatabaseCreateModal/`** — Creates a database. Shown by `MainLayout` when no database is open (then it can't be closed and also offers opening a file) and from Settings
 - **`components/AboutWindow.tsx`** — Contents of the About window
 - **`pages/WordsPage.tsx`** — Add vocabulary words (word/meaning/topic), upload words from CSV, view and toggle topics

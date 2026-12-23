@@ -63,7 +63,14 @@ function MainLayout() {
     <div className="flex h-full flex-col bg-window text-body text-fg">
       <HeaderBar
         start={
-          <img src="/vocabwisp_logo_1024_square.png" alt="VocabWisp" className="ml-1.5 h-7 rounded-button" />
+          <>
+            <img src="/vocabwisp_logo_1024_square.png" alt="VocabWisp" className="ml-1.5 h-7 rounded-button" />
+            {databases?.current && (
+              <span className="ml-1.5 min-w-0 truncate text-heading" title={databases.current.path}>
+                {databases.current.name}
+              </span>
+            )}
+          </>
         }
         end={
           <>
