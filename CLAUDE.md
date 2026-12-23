@@ -32,14 +32,15 @@ Package manager is **yarn** (yarn.lock present).
 React frontend bundled with Vite. The main window's entry is `index.html` → `main.tsx` → `App.tsx`. The About window is a separate Tauri window with its own entry: `about.html` → `about.tsx`.
 
 - **`App.tsx`** — Root component with React Router routes and the `Toaster`
-- **`components/layouts/MainLayout/MainLayout.tsx`** — Header bar (Words / Settings tabs, About button) and page outlet
+- **`components/layouts/MainLayout/MainLayout.tsx`** — Header bar (open database name, Words / Settings tabs, About button) and page outlet. Loads the databases, renders pages only while one is open, and passes `IMainLayoutContext` to them through the outlet
+- **`components/DatabaseCreateModal/`** — Creates a database. Shown by `MainLayout` when no database is open (then it can't be closed and also offers opening a file) and from Settings
 - **`components/AboutWindow.tsx`** — Contents of the About window
 - **`pages/WordsPage.tsx`** — Add vocabulary words (word/meaning/topic), upload words from CSV, view and toggle topics
 - **`pages/WordbookPage/`** — Words of a single topic in a table with search, sorting, edit and delete
-- **`pages/SettingsPage.tsx`** — Dark mode, notification interval (1–1440 min) and active status
+- **`pages/SettingsPage.tsx`** — Create, open and switch databases, dark mode, notification interval (1–1440 min) and active status
 - **`components/UI/`** — The app's own GTK-inspired design system, one file per component. See `.claude/skills/ui-component-creation/SKILL.md` for conventions.
 - **`components/Toaster.tsx`** — Shows messages sent with `showToast` from `lib/toast.ts`
-- **`services/`** — Tauri `invoke` wrappers and domain types, grouped by domain (`words`, `topics`, `settings`), plus `windows` for opening the About window
+- **`services/`** — Tauri `invoke` wrappers and domain types, grouped by domain (`words`, `topics`, `databases`, `settings`), plus `windows` for opening the About window
 - **`constants/app.ts`** — `APP_VERSION`, shown in the About window
 - **`lib/theme.ts`** — Dark and light mode: saved in `localStorage`, applied as `data-theme` on `<html>`. Dark is the default
 - **`assets/main.css`** — Tailwind CSS entry point. Loads the root `tailwind.config.ts` and `assets/theme.css`, which holds all design tokens for both modes
@@ -57,26 +58,32 @@ Rust backend with Tauri v2. Entry: `main.rs` → `lib.rs::run()`.
   - `delete_word` — delete a word
   - `get_topics` — list all topics with active/inactive status
   - `toggle_topic` — toggle a topic on/off
+  - `get_databases` — get the open database and the recent ones
+  - `create_database` — create `<name>.db` in a folder and switch to it
+  - `open_database` — switch to an existing database file
   - `get_settings` — get notification interval and active status
   - `update_settings` — update interval and active status
 - **`scheduler.rs`** — Background thread that sends a word notification at the configured interval
 - **`tray.rs`** — Tray icon and its Open / Quit menu
-- **`db.rs`** — SQLite schema and queries (`vocabwisp.db`)
+- **`db.rs`** — SQLite schema and queries, and `DbState`, which holds the one open database or none
+- **`databases.rs`** — Creates, opens and switches database files
+- **`config.rs`** — App settings, saved as `settings.json` in the app data folder. Code that locks both states locks `ConfigState` before `DbState`
 - **`csv_import.rs`** — CSV parsing and duplicate checks for `import_words`
-- **`models.rs`** — Rust structs for `Word`, `ImportResult`, `Topic`, `Settings`, `GetWordsParams`
+- **`models.rs`** — Rust structs for `Word`, `ImportResult`, `Topic`, `Settings`, `DatabaseInfo`, `Databases`, `GetWordsParams`
 
-### Database Schema (SQLite)
+### Storage
 
-Three tables:
+The user creates databases (`.db` files) in folders of their choice. One is open at a time, and the last one is reopened at launch. The app data folder holds only `settings.json`: `interval_minutes` (default 60), `is_active` and `recent_databases` (paths, last opened first, at most 10). These settings are shared by all databases.
+
+Each database has two tables:
 - **`words`** — id, word, meaning, topic, times_shown, last_shown, created_at
 - **`topics`** — id, topic (unique), is_active
-- **`settings`** — id, interval_minutes (default 60), is_active
 
 ### Other
 
 - **`example/`** — Original Telegram bot prototype. Uses Telegraf + sqlite3. Kept as domain reference, not part of the Tauri build.
 - **`.github/workflows/release.yml`** — Builds the `.deb`, `.AppImage`, `.exe` and both `.dmg` installers when a GitHub release is published. Before a release, bump the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `package.json` and `src/constants/app.ts`.
-- **`src-tauri/capabilities/default.json`** — Tauri v2 permissions for the main window: `core:default`, `notification:default`, plus creating and focusing the About window
+- **`src-tauri/capabilities/default.json`** — Tauri v2 permissions for the main window: `core:default`, `notification:default`, `dialog:allow-open` (native file and folder pickers), plus creating and focusing the About window
 - **`tauri.conf.json`** — App identifier: `com.albertarakelyan.vocabwisp`, window 800×600
 
 ## Routes
@@ -108,7 +115,7 @@ Three tables:
 - **Dark and light mode** — Everything must look right in both. Tokens switch on their own, so never use `dark:` or `light:` variants for colors. A new color token needs a value for both modes.
 - **Messages** — Show short messages with `showToast` from `src/lib/toast.ts`.
 - **Card/island-based layout** — UI sections are wrapped in a `Card`, or in a `BoxedList` with `Row` items when the content is a list of things or settings. Examples: the word-adding form on WordsPage (`Card`), the topics and the settings (`BoxedList`). New features should follow this pattern — each logical group of content gets its own card/island.
-- **Settings page structure** — All settings live on a single page (no separate tabs or sub-pages). Each category of settings is a separate `BoxedList` with a title above it (e.g., Appearance, Notifications). When adding new settings, create a new section rather than cramming into an existing one.
+- **Settings page structure** — All settings live on a single page (no separate tabs or sub-pages). Each category of settings is a separate `BoxedList` with a title above it (e.g., Databases, Notifications, Appearance). When adding new settings, create a new section rather than cramming into an existing one.
 
 ## Documentation Lookup
 
@@ -116,7 +123,7 @@ Before working with any package, library, or framework, always check its documen
 
 ## Key Technical Details
 
-- Fully local app: all data lives in SQLite and there is no server, account or remote API
+- Fully local app: words live in SQLite files the user creates, and there is no server, account or remote API
 - Tauri v2 (not v1) — uses plugin system (e.g. `tauri-plugin-notification`) and capabilities-based security model
 - Frontend communicates with Rust via Tauri's `invoke` IPC mechanism
 - Vite dev server: `strictPort: true` on port 1420; Tauri expects this exact port

@@ -1,4 +1,8 @@
 import { useState, useEffect, FormEvent } from "react";
+import { useOutletContext } from "react-router-dom";
+import DatabaseCreateModal from "../components/DatabaseCreateModal/DatabaseCreateModal";
+import { IMainLayoutContext } from "../components/layouts/MainLayout/types";
+import { openDatabase, pickDatabaseFile } from "../services/databases/databasesService";
 import { getSettings, updateSettings } from "../services/settings/settingsService";
 import { BoxedList, Row } from "../components/UI/BoxedList";
 import { Button } from "../components/UI/Button";
@@ -10,6 +14,9 @@ import { showToast } from "../lib/toast";
 import { APP_VERSION } from "../constants/app";
 
 const SettingsPage = () => {
+  const { databases, reloadDatabases } = useOutletContext<IMainLayoutContext>();
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [switching, setSwitching] = useState(false);
   const [intervalMinutes, setIntervalMinutes] = useState(60);
   const [isActive, setIsActive] = useState(false);
   const [isDark, setIsDark] = useState(() => getTheme() === "dark");
@@ -36,6 +43,30 @@ const SettingsPage = () => {
     setIsDark(dark);
   };
 
+  const switchDatabase = async (path: string) => {
+    setSwitching(true);
+    try {
+      await openDatabase(path);
+      await reloadDatabases();
+      showToast("Database opened");
+    } catch (err) {
+      console.error("Failed to open database:", err);
+      showToast(String(err));
+    } finally {
+      setSwitching(false);
+    }
+  };
+
+  const handleOpenDatabase = async () => {
+    try {
+      const path = await pickDatabaseFile();
+      if (path) await switchDatabase(path);
+    } catch (err) {
+      console.error("Failed to pick a database:", err);
+      showToast("Failed to open the file picker");
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
@@ -60,6 +91,40 @@ const SettingsPage = () => {
   return (
     <div className="mx-auto max-w-lg space-y-6">
       <h1 className="text-title-2">Settings</h1>
+
+      <section>
+        <h2 className="mb-3 text-title-4">Databases</h2>
+        <BoxedList>
+          {databases.recent.map(({ name, path }) => {
+            const isCurrent = path === databases.current?.path;
+
+            return (
+              <Row
+                key={path}
+                title={name}
+                subtitle={<span title={path}>{path}</span>}
+                value={isCurrent ? "Open" : undefined}
+                onClick={isCurrent ? undefined : () => switchDatabase(path)}
+                disabled={!isCurrent && switching}
+              />
+            );
+          })}
+        </BoxedList>
+        <div className="mt-4 flex items-center gap-2">
+          <Button variant="accent" onClick={() => setIsCreateOpen(true)} disabled={switching}>
+            Create Database
+          </Button>
+          <Button onClick={handleOpenDatabase} disabled={switching}>
+            Open Database
+          </Button>
+        </div>
+        {isCreateOpen && (
+          <DatabaseCreateModal
+            onClose={() => setIsCreateOpen(false)}
+            onDatabaseOpened={reloadDatabases}
+          />
+        )}
+      </section>
 
       <form onSubmit={handleSubmit}>
         <h2 className="mb-3 text-title-4">Notifications</h2>

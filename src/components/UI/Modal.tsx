@@ -5,8 +5,8 @@ import { IconButton } from './IconButton'
 
 type ModalProps = Omit<React.ComponentProps<'div'>, 'title'> & {
   isOpen: boolean
-  /** Called by the close button, Escape and a click outside. */
-  onClose: () => void
+  /** Called by the close button, Escape and a click outside. Without it, none of them close it. */
+  onClose?: () => void
   title: React.ReactNode
   /** Buttons at the bottom, the main action last. */
   actions?: React.ReactNode
@@ -36,7 +36,7 @@ export function Modal({
   }, [isOpen])
 
   useEffect(() => {
-    if (!isOpen) return
+    if (!isOpen || !onClose) return
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose()
     }
@@ -66,7 +66,7 @@ export function Modal({
           <h2 id={titleId} className="min-w-0 flex-1 truncate text-title-4">
             {title}
           </h2>
-          <IconButton icon={X} label="Close" circular onClick={onClose} />
+          {onClose && <IconButton icon={X} label="Close" circular onClick={onClose} />}
         </div>
         <div>{children}</div>
         {actions && <div className="flex justify-end gap-2">{actions}</div>}
