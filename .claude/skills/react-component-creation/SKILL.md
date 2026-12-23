@@ -6,7 +6,7 @@ user-invocable: false
 
 # React Component Creation Conventions
 
-Follow these rules whenever creating a new React component in this project.
+Follow these rules whenever creating a new React component in this project. UI components in `src/components/UI/` are the exception: they follow the `ui-component-creation` skill.
 
 ## Naming
 
@@ -30,7 +30,7 @@ components/MyComponent/
   MyComponentChild.tsx   ← child components live next to the parent
 ```
 
-No `index.ts` barrel/proxy files. Import directly: `import { MyComponent } from './MyComponent/MyComponent'`.
+Never create proxy `index.ts` files. Import directly: `import MyComponent from './MyComponent/MyComponent'`.
 
 ## Child Component Placement
 
@@ -85,9 +85,9 @@ But stay flexible — if the child has a clear standalone name, don't force the 
 
 ```
 src/components/
-  Button.tsx
-  Modal/
-    Modal.tsx
+  Toaster.tsx
+  WordCard/
+    WordCard.tsx
     types.ts
 ```
 
@@ -123,4 +123,4 @@ Before creating a component, decide:
 3. **Children placement?** Next to parent inside its folder. Page children inside `components/` subfolder.
 4. **Naming?** PascalCase. Prefix children with parent name when it helps, skip when redundant.
 5. **Nesting depth?** Max 3 levels of folders. If deeper, restructure.
-6. **No `index.ts`** barrel files. Import directly from the component file.
+6. **Import** directly from the component file. No proxy `index.ts` files.

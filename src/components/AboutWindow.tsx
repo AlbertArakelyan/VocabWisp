@@ -1,5 +1,6 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import Button from "./UI/Button/Button";
+import { Button } from "./UI/Button";
+import { Card } from "./UI/Card";
 import { APP_VERSION } from "../constants/app";
 
 /**
@@ -13,22 +14,20 @@ const AboutWindow = () => {
   };
 
   return (
-    <div className="flex h-screen flex-col bg-base-100 p-6">
-      <div className="rounded-box bg-base-200 p-5">
+    <div className="flex h-full flex-col bg-window p-6 text-body text-fg">
+      <Card>
         <div className="flex items-center gap-3">
           <img
             src="/vocabwisp_logo_1024_square.png"
             alt="VocabWisp"
-            className="h-10 rounded-lg"
+            className="h-10 rounded-button"
           />
-          <span className="text-2xl font-bold">VocabWisp</span>
+          <span className="text-title-2">VocabWisp</span>
         </div>
-        <p className="mt-3 text-sm opacity-70">{APP_VERSION.replace(/^v/, "")}</p>
-      </div>
+        <p className="mt-3 text-fg-dim">{APP_VERSION.replace(/^v/, "")}</p>
+      </Card>
       <div className="mt-auto flex justify-end pt-4">
-        <Button size="sm" variant="neutral" styleType="outline" onClick={handleCloseClick}>
-          Close
-        </Button>
+        <Button onClick={handleCloseClick}>Close</Button>
       </div>
     </div>
   );

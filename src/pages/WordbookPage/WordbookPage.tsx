@@ -18,13 +18,13 @@ const WordbookPage = () => {
   }, [topicId]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-4">
-        <Link to="/" className="link link-hover inline-flex items-center gap-1">
-          <ArrowLeft size={18} />
+        <Link to="/" className="inline-flex shrink-0 items-center gap-1 rounded-button text-accent-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50">
+          <ArrowLeft className="size-4" aria-hidden />
           Back to Words page
         </Link>
-        <h1 className="text-2xl font-bold truncate">{topicName}</h1>
+        <h1 className="truncate text-title-2">{topicName}</h1>
       </div>
 
       <WordsTable topicId={Number(topicId)} />

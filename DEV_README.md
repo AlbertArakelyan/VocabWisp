@@ -90,7 +90,7 @@ The user interface is built with **React 19** and **TypeScript**, bundled by **V
 
 - **React Router DOM 7** handles client-side routing between the Words, Wordbook and Settings pages.
 - **Tailwind CSS 4** provides utility-first styling.
-- **DaisyUI 5** supplies pre-built UI components on top of Tailwind (cards, buttons, navbars, toggles, etc.).
+- **Our own UI components** (`src/components/UI/`), inspired by GTK, are built on Tailwind. Colors and sizes for dark and light mode live in `src/assets/theme.css`.
 - The frontend communicates with the Rust backend through Tauri's `invoke` IPC mechanism — every database operation is a Rust function called from JavaScript.
 
 ### Backend
