@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Never commit on your own.** Only run `git commit` (or push) when the user explicitly asks for it. Make and stage changes freely, but leave committing to an explicit request.
 - **Always check the current branch before committing.** Run `git rev-parse --abbrev-ref HEAD` (or `git status -b`) right before committing. The branch shown in the session-start environment snapshot is a stale point-in-time value and is often wrong by the time you commit, since the user switches branches during the session.
 - **Never create a branch on your own.** Commit onto whatever branch is already checked out. Work usually happens on an issue branch named `<issue-number>-<slug>` that the user checked out before asking, so branching "to be safe" moves the commit off the branch the work belongs to. Only create a branch when the user explicitly asks for one.
+- **Commit message format:** `type(scope): message`, with types like `feat`, `fix`, `style`, `doc`, `ci` and `chore`. When not committing directly to `main`, the scope is the issue number, taken from the start of the branch name: on `3-change-the-design-system`, write `feat(3): add dark mode`. On `main`, leave the scope empty: `chore(): bumped version to 0.2.1`. If a branch name has no issue number, ask for it.
 
 ## Project Overview
 
