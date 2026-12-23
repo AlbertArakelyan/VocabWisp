@@ -35,8 +35,10 @@ React frontend bundled with Vite. The main window's entry is `index.html` → `m
 - **`components/layouts/MainLayout/MainLayout.tsx`** — Header bar (open database name, Words / Settings tabs, About button) and page outlet. Loads the databases, renders pages only while one is open, and passes `IMainLayoutContext` to them through the outlet
 - **`components/DatabaseCreateModal/`** — Creates a database. Shown by `MainLayout` when no database is open (then it can't be closed and also offers opening a file) and from Settings
 - **`components/AboutWindow.tsx`** — Contents of the About window
-- **`pages/WordsPage.tsx`** — Add vocabulary words (word/meaning/topic), upload words from CSV, view and toggle topics
-- **`pages/WordbookPage/`** — Words of a single topic in a table with search, sorting, edit and delete
+- **`components/MarkdownEditor/`** — Textarea with Bold, Italic and List buttons that insert Markdown. The text changes themselves are in `lib/markdown.ts`
+- **`components/MarkdownText/`** — Shows Markdown with `react-markdown`, limited to paragraphs, bold, italic and lists
+- **`pages/WordsPage.tsx`** — Add vocabulary words (word/meaning/topic/description), upload words from CSV, view and toggle topics
+- **`pages/WordbookPage/`** — Words of a single topic in a table with search, sorting, edit and delete. A word's description opens below its row
 - **`pages/SettingsPage.tsx`** — Create, open and switch databases, dark mode, notification interval (1–1440 min) and active status
 - **`components/UI/`** — The app's own GTK-inspired design system, one file per component. See `.claude/skills/ui-component-creation/SKILL.md` for conventions.
 - **`components/Toaster.tsx`** — Shows messages sent with `showToast` from `lib/toast.ts`
@@ -51,10 +53,10 @@ Rust backend with Tauri v2. Entry: `main.rs` → `lib.rs::run()`.
 
 - **`lib.rs`** — Tauri app builder: registers plugins and commands, enforces a single instance, and hides the main window to the tray on close
 - **`commands.rs`** — Tauri IPC commands:
-  - `add_word` — add a vocabulary word with meaning and topic
+  - `add_word` — add a vocabulary word with meaning, topic and description
   - `import_words` — add words from CSV text, skipping words that already exist in any topic (case-insensitive)
   - `get_words` — list a topic's words with search and sorting
-  - `update_word` — edit a word and its meaning
+  - `update_word` — edit a word, its meaning and its description
   - `delete_word` — delete a word
   - `get_topics` — list all topics with active/inactive status
   - `toggle_topic` — toggle a topic on/off
@@ -65,7 +67,7 @@ Rust backend with Tauri v2. Entry: `main.rs` → `lib.rs::run()`.
   - `update_settings` — update interval and active status
 - **`scheduler.rs`** — Background thread that sends a word notification at the configured interval
 - **`tray.rs`** — Tray icon and its Open / Quit menu
-- **`db.rs`** — SQLite schema and queries, and `DbState`, which holds the one open database or none
+- **`db.rs`** — SQLite schema and queries, `migrate`, which adds columns that databases from older versions are missing, and `DbState`, which holds the one open database or none
 - **`databases.rs`** — Creates, opens and switches database files
 - **`config.rs`** — App settings, saved as `settings.json` in the app data folder. Code that locks both states locks `ConfigState` before `DbState`
 - **`csv_import.rs`** — CSV parsing and duplicate checks for `import_words`
@@ -76,7 +78,7 @@ Rust backend with Tauri v2. Entry: `main.rs` → `lib.rs::run()`.
 The user creates databases (`.db` files) in folders of their choice. One is open at a time, and the last one is reopened at launch. The app data folder holds only `settings.json`: `interval_minutes` (default 60), `is_active` and `recent_databases` (paths, last opened first, at most 10). These settings are shared by all databases.
 
 Each database has two tables:
-- **`words`** — id, word, meaning, topic, times_shown, last_shown, created_at
+- **`words`** — id, word, meaning, topic, description (Markdown, not shown in notifications), times_shown, last_shown, created_at
 - **`topics`** — id, topic (unique), is_active
 
 ### Other

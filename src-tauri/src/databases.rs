@@ -108,7 +108,8 @@ fn create(name: &str, directory: &str) -> Result<OpenDatabase, String> {
     })
 }
 
-/// Never creates or changes a file.
+/// Never creates a file, and only changes a VocabWisp database from an older
+/// version, to add what it is missing.
 pub fn open(path: &str) -> Result<OpenDatabase, String> {
     let name = info(path).name;
     if !Path::new(path).is_file() {
@@ -126,6 +127,8 @@ pub fn open(path: &str) -> Result<OpenDatabase, String> {
     if conn.is_readonly(DatabaseName::Main).map_err(|e| e.to_string())? {
         return Err(format!("The database \"{name}\" is read-only"));
     }
+
+    db::migrate(&conn).map_err(|e| format!("Couldn't update the database \"{name}\": {e}"))?;
 
     Ok(OpenDatabase { path: path.to_string(), conn })
 }
@@ -166,13 +169,52 @@ mod tests {
     fn creates_a_database_that_can_be_opened_again() {
         let dir = TempDir::new();
         let created = create("french", dir_str(&dir)).unwrap();
-        db::add_word(&created.conn, "hello", "bonjour", "general").unwrap();
+        db::add_word(&created.conn, "hello", "bonjour", "general", "").unwrap();
         let path = created.path.clone();
         drop(created);
 
         assert_eq!(path, path_in(&dir, "french.db"));
         let opened = open(&path).unwrap();
         assert_eq!(db::get_all_word_names(&opened.conn).unwrap(), ["hello"]);
+    }
+
+    #[test]
+    fn opening_an_older_database_keeps_its_words_and_adds_descriptions() {
+        let dir = TempDir::new();
+        let path = path_in(&dir, "old.db");
+        Connection::open(&path)
+            .unwrap()
+            .execute_batch(
+                "CREATE TABLE words (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    word TEXT NOT NULL,
+                    meaning TEXT NOT NULL,
+                    topic TEXT DEFAULT 'general',
+                    times_shown INTEGER DEFAULT 0,
+                    last_shown DATETIME,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE TABLE topics (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    topic TEXT UNIQUE,
+                    is_active BOOLEAN DEFAULT 1
+                );
+                INSERT INTO topics (topic) VALUES ('general');
+                INSERT INTO words (word, meaning) VALUES ('hello', 'bonjour');",
+            )
+            .unwrap();
+
+        let word = |path: &str| {
+            let opened = open(path).unwrap();
+            db::get_random_word(&opened.conn).unwrap().unwrap()
+        };
+        let old = word(&path);
+        assert_eq!((old.word.as_str(), old.description.as_str()), ("hello", ""));
+
+        let opened = open(&path).unwrap();
+        db::update_word(&opened.conn, old.id, "hello", "bonjour", "**hi**").unwrap();
+        drop(opened);
+        assert_eq!(word(&path).description, "**hi**");
     }
 
     #[test]
