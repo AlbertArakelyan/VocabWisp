@@ -30,16 +30,18 @@ Package manager is **yarn** (yarn.lock present).
 
 React frontend bundled with Vite. The main window's entry is `index.html` → `main.tsx` → `App.tsx`. The About window is a separate Tauri window with its own entry: `about.html` → `about.tsx`.
 
-- **`App.tsx`** — Root component with React Router routes and the toast container
-- **`components/layouts/MainLayout/MainLayout.tsx`** — Navbar (Words / Settings links, About button) and page outlet
+- **`App.tsx`** — Root component with React Router routes and the `Toaster`
+- **`components/layouts/MainLayout/MainLayout.tsx`** — Header bar (Words / Settings tabs, About button) and page outlet
 - **`components/AboutWindow.tsx`** — Contents of the About window
 - **`pages/WordsPage.tsx`** — Add vocabulary words (word/meaning/topic), upload words from CSV, view and toggle topics
 - **`pages/WordbookPage/`** — Words of a single topic in a table with search, sorting, edit and delete
-- **`pages/SettingsPage.tsx`** — Configure notification interval (1–1440 min) and active status
-- **`components/UI/`** — Reusable UI components (Button, ConfirmationModal, Input, Modal, Toggle), each in its own folder with `ComponentName.tsx` and `types.ts`. See `.claude/skills/ui-component-creation/SKILL.md` for conventions.
+- **`pages/SettingsPage.tsx`** — Dark mode, notification interval (1–1440 min) and active status
+- **`components/UI/`** — The app's own GTK-inspired design system, one file per component. See `.claude/skills/ui-component-creation/SKILL.md` for conventions.
+- **`components/Toaster.tsx`** — Shows messages sent with `showToast` from `lib/toast.ts`
 - **`services/`** — Tauri `invoke` wrappers and domain types, grouped by domain (`words`, `topics`, `settings`), plus `windows` for opening the About window
 - **`constants/app.ts`** — `APP_VERSION`, shown in the About window
-- **`index.css`** — Tailwind CSS entry point
+- **`lib/theme.ts`** — Dark and light mode: saved in `localStorage`, applied as `data-theme` on `<html>`. Dark is the default
+- **`assets/main.css`** — Tailwind CSS entry point. Loads the root `tailwind.config.ts` and `assets/theme.css`, which holds all design tokens for both modes
 
 ### Backend (`src-tauri/src/`)
 
@@ -80,22 +82,32 @@ Three tables:
 
 - `/` — WordsPage (add words, manage topics)
 - `/wordbook/:topicId` — WordbookPage (view, search, edit and delete a topic's words)
-- `/settings` — SettingsPage (notification settings)
+- `/settings` — SettingsPage (appearance and notification settings)
 
 ## Component Conventions
 
-- **UI components** (`src/components/UI/`) — Generic, reusable primitives (Button, Input, Modal, etc.). Each gets its own folder with `ComponentName.tsx` + `types.ts`. Props extend the root HTML element's attributes. Use DaisyUI classes, not raw Tailwind. No barrel/index files — import directly (e.g., `import Button from '../components/UI/Button/Button'`).
+- **No proxy `index.ts` files** — Never create an `index.ts` (or any other file) that only re-exports from other files, anywhere in `src/`. Import everything directly from the file that defines it.
+- **UI components** (`src/components/UI/`) — Generic, reusable primitives (Button, Input, Modal, etc.) that form our own design system. **Follow the `ui-component-creation` skill when creating or changing one.** In short:
+  - One flat file per component (`Button.tsx`) with a named `export function` and its `{Component}Props` type in the same file.
+  - Imported directly from its file: `import { Button } from "../components/UI/Button"`.
+  - Props extend the native element's: `React.ComponentProps<'button'>`.
+  - Use only the variants a component already has. Never add a variant, size or color unless asked, and never restyle a component through `className` (it is for layout only).
+  - Build screens from these components. Don't style one-off buttons, inputs or cards in pages.
 - **Page components** (`src/pages/`) — Full page views. Page-specific child components go in `src/pages/{PageName}/components/`.
 - **Shared components** (`src/components/`) — Non-UI components shared across pages.
 - **Data/services layer** — Never call Tauri `invoke` (or any data-fetching) directly inside a component. Wrap each IPC command in a service function under `src/services/{domain}/{domain}Service.ts`. Group services by the **model/domain they operate on**, not by the page that uses them: word operations (`getWords`, `addWord`) live in `wordsService.ts`, while topic operations (`getTopics`, `toggleTopic`) live in `topicsService.ts` — even though a single page may use both. Service functions are thin `invoke` wrappers that return the promise **without** try/catch — the calling component handles `.then`/`.catch` (e.g. inside a `useEffect`) so it decides how to surface errors. Domain types used by a service live next to it in `{domain}Types.ts` (e.g. `wordsTypes.ts` holds `Word`/`IGetWordsParams`, `topicsTypes.ts` holds `Topic`), imported by both the service and its consumers.
-- **Type placement** — Never declare types/interfaces (props interfaces, union types, etc.) inline inside a component file. Put them in a `types.ts` file co-located as close as possible to where they are used, and import them. For a folder of related components (e.g. a page's `components/` folder), a single shared `types.ts` in that folder is preferred — all components in the folder import from it. Naming follows the UI conventions: `I{Component}Props` for props interfaces, `{Name}Type` for union type aliases. **`src/types.ts` (create it when first needed) is only for truly global/shared types** — domain types (e.g. `Word`) belong in their domain's `{domain}Types.ts`, not here.
-- **Table components** — The exception to dumb UI primitives. Never create a generic `<Table>` component in `components/UI/`. Instead create a context-specific `<Entity>Table` (e.g. `WordsTable`) placed in a page's `components/` folder (or shared `components/` if reused), built from native table tags (`<table>`/`<thead>`/`<tbody>`/`<tr>`/`<th>`/`<td>`) styled with DaisyUI's `table` class. Unlike other UI components, tables own their own mappings and business logic (data fetching, sort/search state) rather than being purely presentational.
-- See `.claude/skills/` and `.claude/rules/` for detailed component creation conventions.
+- **Type placement** — Applies everywhere except `src/components/UI/`, where props types stay in the component file. Never declare types/interfaces (props interfaces, union types, etc.) inline inside a component file. Put them in a `types.ts` file co-located as close as possible to where they are used, and import them. For a folder of related components (e.g. a page's `components/` folder), a single shared `types.ts` in that folder is preferred — all components in the folder import from it. Naming: `I{Component}Props` for props interfaces, `{Name}Type` for union type aliases. **`src/types.ts` (create it when first needed) is only for truly global/shared types** — domain types (e.g. `Word`) belong in their domain's `{domain}Types.ts`, not here.
+- **Table components** — The exception to dumb UI primitives. Never create a generic `<Table>` component in `components/UI/`. Instead create a context-specific `<Entity>Table` (e.g. `WordsTable`) placed in a page's `components/` folder (or shared `components/` if reused), built from native table tags (`<table>`/`<thead>`/`<tbody>`/`<tr>`/`<th>`/`<td>`) styled with the theme tokens. Unlike other UI components, tables own their own mappings and business logic (data fetching, sort/search state) rather than being purely presentational.
+- See `.claude/skills/ui-component-creation/` (UI components), `.claude/skills/react-component-creation/` (all other components) and `.claude/rules/` for the detailed conventions.
 
 ## Design Approach
 
-- **Card/island-based layout** — UI sections are wrapped in card-like containers (rounded, with padding and background). Examples: the word-adding form on WordsPage, the settings block on SettingsPage. New features should follow this pattern — each logical group of content gets its own card/island.
-- **Settings page structure** — All settings live on a single page (no separate tabs or sub-pages). Each category of settings is a separate card/island with a title (e.g., General, Notifications, Memory). When adding new settings, create a new card section rather than cramming into an existing one.
+- **GTK-inspired look** — Flat solid surfaces, subtle fills, one blue accent. No gradients, glows or blur. Use the `accent` button for the one main action of a section and `danger` for deleting.
+- **Theme tokens only** — Colors, text sizes and radii come from `src/assets/theme.css` (`bg-card`, `text-fg-dim`, `text-title-4`, `rounded-button`), in pages too. No hex values and no Tailwind palette colors.
+- **Dark and light mode** — Everything must look right in both. Tokens switch on their own, so never use `dark:` or `light:` variants for colors. A new color token needs a value for both modes.
+- **Messages** — Show short messages with `showToast` from `src/lib/toast.ts`.
+- **Card/island-based layout** — UI sections are wrapped in a `Card`, or in a `BoxedList` with `Row` items when the content is a list of things or settings. Examples: the word-adding form on WordsPage (`Card`), the topics and the settings (`BoxedList`). New features should follow this pattern — each logical group of content gets its own card/island.
+- **Settings page structure** — All settings live on a single page (no separate tabs or sub-pages). Each category of settings is a separate `BoxedList` with a title above it (e.g., Appearance, Notifications). When adding new settings, create a new section rather than cramming into an existing one.
 
 ## Documentation Lookup
 
@@ -109,5 +121,5 @@ Before working with any package, library, or framework, always check its documen
 - Vite dev server: `strictPort: true` on port 1420; Tauri expects this exact port
 - Rust crate named `vocabwisp_lib` (avoids Windows cargo name conflicts)
 - TypeScript strict mode with `noUnusedLocals` and `noUnusedParameters`
-- Styling: Tailwind CSS 4 + DaisyUI 5
+- Styling: Tailwind CSS 4 with our own design tokens and UI components
 - Routing: React Router DOM 7

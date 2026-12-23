@@ -11,7 +11,7 @@ VocabWisp is a desktop vocabulary learning app that helps users memorize new wor
 - **TypeScript 5.8** (strict mode) — type-safe frontend code
 - **Vite 7** — bundler and dev server
 - **Tailwind CSS 4** — utility-first styling
-- **DaisyUI 5** — Tailwind component library
+- **Own UI components** — GTK-inspired design system with dark and light mode
 - **React Router DOM 7** — client-side routing
 
 ### Backend
@@ -37,7 +37,7 @@ Core CRUD functionality for managing vocabulary.
 - Create and manage topics to organize words
 - Settings page for user preferences
 - SQLite database backend for persistent storage
-- React frontend with DaisyUI components
+- React frontend with reusable UI components
 
 ### Round 2 — System Notifications ✅
 

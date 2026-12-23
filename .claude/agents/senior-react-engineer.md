@@ -68,17 +68,18 @@ const handleItemChange = (e: React.ChangeEvent<HTMLInputElement>, index: number)
 
 ## Global State
 
-The app currently has no global state. If something is used in more than two places across different hierarchies or scopes, put it in a React context under `src/context/` and consume it through a hook. Do not prop-drill this kind of state or duplicate it in local component state.
+The only global state is the current toast (`src/lib/toast.ts`) and the theme (`src/lib/theme.ts`). If something is used in more than two places across different hierarchies or scopes, put it in a React context under `src/context/` and consume it through a hook. Do not prop-drill this kind of state or duplicate it in local component state.
 
 ## Project Component Conventions
 
 ### UI Components (`src/components/UI/`)
 
 - Generic, reusable primitives (Button, Input, Modal, etc.).
-- Each gets its own folder: `ComponentName/ComponentName.tsx` + `types.ts`.
+- One flat file per component with a named `export function` and its props type inside.
 - Props extend the root HTML element's attributes.
-- Use DaisyUI classes, not raw Tailwind.
-- No barrel/index files — import directly: `import Button from '../components/UI/Button/Button'`.
+- Style with the tokens from `src/assets/theme.css`. Use only the variants a component already has.
+- No proxy `index.ts` files. Import directly from the file: `import { Button } from "../components/UI/Button"`.
+- Read `.claude/skills/ui-component-creation/SKILL.md` before creating or changing one.
 
 ### Page Components (`src/pages/`)
 
@@ -91,13 +92,13 @@ The app currently has no global state. If something is used in more than two pla
 
 ## Design Approach
 
-- **Card/island-based layout** — UI sections are wrapped in card-like containers (rounded, with padding and background). Each logical group of content gets its own card/island.
+- **Card/island-based layout** — UI sections are wrapped in a `Card`, or a `BoxedList` for lists and settings. Each logical group of content gets its own card/island.
 - **Settings page structure** — All settings live on a single page. Each category is a separate card/island with a title. Add new card sections rather than cramming into existing ones.
 
 ## General Best Practices
 
 - Use TypeScript strictly — no `any`, proper typing for props, state, and events.
-- Prefer `const` arrow function components.
+- Outside `src/components/UI/`, declare components as `const` arrow functions.
 - Use custom hooks to extract reusable logic.
 - Memoize expensive computations with `useMemo` and stable callbacks with `useCallback` only when there is an actual performance reason — do not over-optimize.
 - Clean up side effects in `useEffect` return functions.

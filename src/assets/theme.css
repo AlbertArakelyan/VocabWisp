@@ -1,0 +1,121 @@
+/*
+  Design tokens for the VocabWisp UI. Inspired by libadwaita-1.
+  This is the only place raw color values belong. Components use the Tailwind
+  utilities these tokens create: bg-window, text-fg-dim, rounded-card, text-body and so on.
+
+  Dark and light mode:
+  - Dark is the default. The values in @theme below are the dark ones.
+  - Light mode overrides the same variables when <html data-theme="light"> is set.
+  - Every color token must have a value in both blocks. Components never use
+    dark: or light: variants for colors, the tokens switch on their own.
+  - "Follow the system" is done in JS: read prefers-color-scheme and set data-theme.
+*/
+
+@custom-variant dark (&:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *));
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+
+/* Compact density for tight areas: put data-density="compact" on a container,
+   then use compact:h-7, compact:text-compact and so on inside it. */
+@custom-variant compact (&:where([data-density='compact'], [data-density='compact'] *));
+
+@theme {
+  --font-sans: 'Inter', 'Adwaita Sans', 'Cantarell', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Adwaita Mono', ui-monospace, monospace;
+
+  /* Type scale. Nothing smaller than 12px. */
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-compact: 13px;
+  --text-compact--line-height: 18px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-heading: 14px;
+  --text-heading--line-height: 20px;
+  --text-heading--font-weight: 700;
+  --text-title-4: 17px;
+  --text-title-4--line-height: 24px;
+  --text-title-4--font-weight: 700;
+  --text-title-3: 20px;
+  --text-title-3--line-height: 26px;
+  --text-title-3--font-weight: 700;
+  --text-title-2: 22px;
+  --text-title-2--line-height: 28px;
+  --text-title-2--font-weight: 800;
+  --text-title-1: 26px;
+  --text-title-1--line-height: 32px;
+  --text-title-1--font-weight: 800;
+
+  /* Colors below are the dark mode values. Light values are in the block at the end. */
+
+  /* Surfaces */
+  --color-window: #222226;
+  --color-view: #1d1d20;
+  --color-header: #2e2e32;
+  --color-sidebar: #2e2e32;
+  --color-popover: #36363a;
+  --color-dialog: #36363a;
+  --color-card: rgb(255 255 255 / 0.08);
+
+  /* Text and lines */
+  --color-fg: #ffffff;
+  --color-fg-dim: rgb(255 255 255 / 0.55);
+  --color-border: rgb(255 255 255 / 0.15);
+  --color-separator: rgb(0 0 6 / 0.36);
+  /* Slider and switch handles */
+  --color-knob: #ffffff;
+
+  /* Accent and states. *-fg is the readable text color on dark surfaces. */
+  --color-accent: #3584e4;
+  --color-accent-fg: #78aeed;
+  --color-danger: #c01c28;
+  --color-danger-fg: #ff7b63;
+  --color-success: #26a269;
+  --color-success-fg: #8ff0a4;
+  --color-warning: #cd9309;
+  --color-warning-fg: #f8e45c;
+
+  /* Shape */
+  --radius-button: 6px;
+  --radius-card: 12px;
+  --radius-popover: 12px;
+}
+
+/* Light mode. Same variable names, light values. Keep this list in sync with the
+   color tokens above: every color token needs a light value here. */
+:root[data-theme='light'] {
+  /* Surfaces */
+  --color-window: #fafafb;
+  --color-view: #ffffff;
+  --color-header: #ffffff;
+  --color-sidebar: #ebebed;
+  --color-popover: #ffffff;
+  --color-dialog: #fafafb;
+  --color-card: #ffffff;
+
+  /* Text and lines */
+  --color-fg: rgb(0 0 6 / 0.8);
+  --color-fg-dim: rgb(0 0 6 / 0.5);
+  --color-border: rgb(0 0 6 / 0.15);
+  --color-separator: rgb(0 0 6 / 0.1);
+  --color-knob: #ffffff;
+
+  /* Accent and states */
+  --color-accent: #3584e4;
+  --color-accent-fg: #0461be;
+  --color-danger: #e01b24;
+  --color-danger-fg: #c30000;
+  --color-success: #2ec27e;
+  --color-success-fg: #007c3d;
+  --color-warning: #e5a50a;
+  --color-warning-fg: #905400;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  html[data-theme='light'] {
+    color-scheme: light;
+  }
+}

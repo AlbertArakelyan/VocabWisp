@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { toast } from "react-toastify";
-import Modal from "../../../components/UI/Modal/Modal";
-import Button from "../../../components/UI/Button/Button";
-import Input from "../../../components/UI/Input/Input";
+import { Button } from "../../../components/UI/Button";
+import { Input } from "../../../components/UI/Input";
+import { Modal } from "../../../components/UI/Modal";
+import { showToast } from "../../../lib/toast";
 import { updateWord } from "../../../services/words/wordsService";
 import { IWordEditModalProps } from "./types";
 
@@ -30,7 +30,7 @@ const WordEditModal = ({ word, onClose, onSaved }: IWordEditModalProps) => {
       })
       .catch((err) => {
         console.error("Failed to update word:", err);
-        toast.error("Failed to update word");
+        showToast("Failed to update word");
       })
       .finally(() => setSaving(false));
   };
@@ -42,10 +42,10 @@ const WordEditModal = ({ word, onClose, onSaved }: IWordEditModalProps) => {
       title="Edit Word"
       actions={
         <>
-          <Button styleType="ghost" onClick={onClose} disabled={saving}>
+          <Button onClick={onClose} disabled={saving}>
             Cancel
           </Button>
-          <Button onClick={handleSave} isLoading={saving}>
+          <Button variant="accent" onClick={handleSave} disabled={saving}>
             Save
           </Button>
         </>
@@ -55,14 +55,12 @@ const WordEditModal = ({ word, onClose, onSaved }: IWordEditModalProps) => {
         <Input
           type="text"
           label="Word"
-          className="w-full"
           value={wordText}
           onChange={(e) => setWordText(e.target.value)}
         />
         <Input
           type="text"
           label="Meaning"
-          className="w-full"
           value={meaning}
           onChange={(e) => setMeaning(e.target.value)}
         />

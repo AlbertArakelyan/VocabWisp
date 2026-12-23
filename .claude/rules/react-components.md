@@ -6,6 +6,8 @@ paths:
 
 # React Component Rules
 
+These do not apply to `src/components/UI/`, which has its own rules in `ui-components.md`.
+
 ## Declaration
 
 Declare all React components as `const` arrow functions, not with the `function` keyword.
