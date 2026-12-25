@@ -1,4 +1,4 @@
-use rusqlite::{Connection, OptionalExtension};
+use rusqlite::{Connection, ErrorCode, OptionalExtension};
 use std::sync::{Arc, Mutex};
 
 use crate::models::{GetWordsParams, Topic, Word};
@@ -22,13 +22,17 @@ impl DbState {
     }
 }
 
+/// Words belong to a topic by its name: renaming the topic renames it in its
+/// words, and deleting it deletes them.
+const TOPIC_RELATION: &str = "REFERENCES topics (topic) ON UPDATE CASCADE ON DELETE CASCADE";
+
 pub fn init(conn: &Connection) -> Result<(), String> {
-    conn.execute_batch(
+    conn.execute_batch(&format!(
         "CREATE TABLE IF NOT EXISTS words (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             word TEXT NOT NULL,
             meaning TEXT NOT NULL,
-            topic TEXT DEFAULT 'general',
+            topic TEXT {TOPIC_RELATION},
             description TEXT NOT NULL DEFAULT '',
             times_shown INTEGER DEFAULT 0,
             last_shown DATETIME,
@@ -39,8 +43,8 @@ pub fn init(conn: &Connection) -> Result<(), String> {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             topic TEXT UNIQUE,
             is_active BOOLEAN DEFAULT 1
-        );",
-    )
+        );"
+    ))
     .map_err(|e| e.to_string())
 }
 
@@ -52,11 +56,41 @@ pub fn migrate(conn: &Connection) -> Result<(), String> {
             .map_err(|e| e.to_string())?;
     }
 
+    // Added after 0.5.0.
+    let has_topic_relation: bool = conn
+        .query_row(
+            "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('words'))",
+            [],
+            |row| row.get(0),
+        )
+        .map_err(|e| e.to_string())?;
+    if !has_topic_relation {
+        relate_words_to_topics(conn).map_err(|e| e.to_string())?;
+    }
+
     Ok(())
 }
 
-/// Whether this is a VocabWisp database of any version, so columns that
-/// `migrate` adds are not checked. Only reads.
+/// SQLite can't add a foreign key to an existing column, so `topic` is replaced
+/// by a copy that has one.
+fn relate_words_to_topics(conn: &Connection) -> rusqlite::Result<()> {
+    // Rolled back when dropped without a commit.
+    let tx = conn.unchecked_transaction()?;
+    // A word whose topic is missing would break the new relation.
+    tx.execute_batch(&format!(
+        "INSERT OR IGNORE INTO topics (topic, is_active)
+            SELECT DISTINCT topic, 1 FROM words WHERE topic IS NOT NULL;
+
+        ALTER TABLE words ADD COLUMN related_topic TEXT {TOPIC_RELATION};
+        UPDATE words SET related_topic = topic;
+        ALTER TABLE words DROP COLUMN topic;
+        ALTER TABLE words RENAME COLUMN related_topic TO topic;"
+    ))?;
+    tx.commit()
+}
+
+/// Whether this is a VocabWisp database of any version, so what `migrate` adds
+/// is not checked. Only reads.
 pub fn has_schema(conn: &Connection) -> bool {
     [
         "SELECT id, word, meaning, topic, times_shown, last_shown, created_at FROM words",
@@ -155,6 +189,31 @@ pub fn toggle_topic(conn: &Connection, topic: &str) -> Result<bool, String> {
         .map_err(|e| e.to_string())?;
 
     Ok(changes > 0)
+}
+
+/// Error messages are shown to the user as they are.
+pub fn rename_topic(conn: &Connection, id: i64, topic: &str) -> Result<(), String> {
+    let changes = conn
+        .execute("UPDATE topics SET topic = ?1 WHERE id = ?2", rusqlite::params![topic, id])
+        .map_err(|e| match e.sqlite_error_code() {
+            Some(ErrorCode::ConstraintViolation) => {
+                format!("A topic named \"{topic}\" already exists")
+            }
+            _ => format!("Couldn't rename the topic: {e}"),
+        })?;
+
+    if changes == 0 {
+        return Err("This topic no longer exists".into());
+    }
+    Ok(())
+}
+
+/// Also deletes the topic's words, through the foreign key.
+pub fn delete_topic(conn: &Connection, id: i64) -> Result<(), String> {
+    conn.execute("DELETE FROM topics WHERE id = ?1", [id])
+        .map_err(|e| e.to_string())?;
+
+    Ok(())
 }
 
 pub fn get_random_word(conn: &Connection) -> Result<Option<Word>, String> {
@@ -262,5 +321,52 @@ mod tests {
         add_word(&conn, "bye", "au revoir", "general", "").unwrap();
         assert!(!get_topics(&conn).unwrap()[0].is_active);
         assert!(get_random_word(&conn).unwrap().is_none());
+    }
+
+    fn topic_id(conn: &Connection, name: &str) -> i64 {
+        let topics = get_topics(conn).unwrap();
+        topics.iter().find(|t| t.topic == name).unwrap().id
+    }
+
+    fn words_of(conn: &Connection, topic_id: i64) -> Vec<String> {
+        let params = GetWordsParams {
+            topic_id,
+            sort_field: "word".into(),
+            sort_direction: "asc".into(),
+            search: None,
+        };
+        let words = get_words_by_topic(conn, &params).unwrap();
+        words.into_iter().map(|w| w.word).collect()
+    }
+
+    #[test]
+    fn renaming_a_topic_keeps_its_words_and_rejects_taken_names() {
+        let conn = Connection::open_in_memory().unwrap();
+        init(&conn).unwrap();
+        add_word(&conn, "hello", "bonjour", "fr", "").unwrap();
+        add_word(&conn, "hola", "hello", "es", "").unwrap();
+        let id = topic_id(&conn, "fr");
+
+        rename_topic(&conn, id, "French").unwrap();
+        assert_eq!(topic_id(&conn, "French"), id);
+        assert_eq!(words_of(&conn, id), ["hello"]);
+
+        let error = rename_topic(&conn, id, "es").unwrap_err();
+        assert!(error.contains("already exists"), "{error}");
+        assert_eq!(words_of(&conn, id), ["hello"]);
+        assert!(rename_topic(&conn, 999, "new").is_err());
+    }
+
+    #[test]
+    fn deleting_a_topic_deletes_only_its_words() {
+        let conn = Connection::open_in_memory().unwrap();
+        init(&conn).unwrap();
+        add_word(&conn, "hello", "bonjour", "fr", "").unwrap();
+        add_word(&conn, "bye", "au revoir", "fr", "").unwrap();
+        add_word(&conn, "hola", "hello", "es", "").unwrap();
+
+        delete_topic(&conn, topic_id(&conn, "fr")).unwrap();
+        assert_eq!(get_all_word_names(&conn).unwrap(), ["hola"]);
+        assert_eq!(get_topics(&conn).unwrap().len(), 1);
     }
 }

@@ -78,6 +78,8 @@ pub fn run() {
             commands::delete_word,
             commands::get_topics,
             commands::toggle_topic,
+            commands::rename_topic,
+            commands::delete_topic,
             commands::get_databases,
             commands::create_database,
             commands::open_database,
