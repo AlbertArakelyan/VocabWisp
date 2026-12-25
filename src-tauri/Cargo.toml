@@ -1,6 +1,6 @@
 [package]
 name = "vocabwisp"
-version = "0.5.0"
+version = "0.5.1"
 description = "Vocabulary learning app that helps you memorize new words with notifications"
 license = "MIT"
 authors = ["Albert Arakelyan"]
