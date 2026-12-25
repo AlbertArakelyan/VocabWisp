@@ -38,7 +38,7 @@ React frontend bundled with Vite. The main window's entry is `index.html` → `m
 - **`components/MarkdownEditor/`** — Textarea with Bold, Italic and List buttons that insert Markdown. The text changes themselves are in `lib/markdown.ts`
 - **`components/MarkdownText/`** — Shows Markdown with `react-markdown`, limited to paragraphs, bold, italic and lists
 - **`pages/WordsPage.tsx`** — Add vocabulary words (word/meaning/topic/description), upload words from CSV, view and toggle topics
-- **`pages/WordbookPage/`** — Words of a single topic in a table with search, sorting, edit and delete. A word's description opens below its row
+- **`pages/WordbookPage/`** — Rename or delete a topic, and see its words in a table with search, sorting, edit and delete. A word's description opens below its row
 - **`pages/SettingsPage.tsx`** — Create, open and switch databases, dark mode, notification interval (1–1440 min) and active status
 - **`components/UI/`** — The app's own GTK-inspired design system, one file per component. See `.claude/skills/ui-component-creation/SKILL.md` for conventions.
 - **`components/Toaster.tsx`** — Shows messages sent with `showToast` from `lib/toast.ts`
@@ -60,6 +60,8 @@ Rust backend with Tauri v2. Entry: `main.rs` → `lib.rs::run()`.
   - `delete_word` — delete a word
   - `get_topics` — list all topics with active/inactive status
   - `toggle_topic` — toggle a topic on/off
+  - `rename_topic` — rename a topic, unless the name is taken
+  - `delete_topic` — delete a topic and its words
   - `get_databases` — get the open database and the recent ones
   - `create_database` — create `<name>.db` in a folder and switch to it
   - `open_database` — switch to an existing database file
@@ -67,7 +69,7 @@ Rust backend with Tauri v2. Entry: `main.rs` → `lib.rs::run()`.
   - `update_settings` — update interval and active status
 - **`scheduler.rs`** — Background thread that sends a word notification at the configured interval
 - **`tray.rs`** — Tray icon and its Open / Quit menu
-- **`db.rs`** — SQLite schema and queries, `migrate`, which adds columns that databases from older versions are missing, and `DbState`, which holds the one open database or none
+- **`db.rs`** — SQLite schema and queries, `migrate`, which adds the columns and the foreign key that databases from older versions are missing, and `DbState`, which holds the one open database or none
 - **`databases.rs`** — Creates, opens and switches database files
 - **`config.rs`** — App settings, saved as `settings.json` in the app data folder. Code that locks both states locks `ConfigState` before `DbState`
 - **`csv_import.rs`** — CSV parsing and duplicate checks for `import_words`
@@ -78,7 +80,7 @@ Rust backend with Tauri v2. Entry: `main.rs` → `lib.rs::run()`.
 The user creates databases (`.db` files) in folders of their choice. One is open at a time, and the last one is reopened at launch. The app data folder holds only `settings.json`: `interval_minutes` (default 60), `is_active` and `recent_databases` (paths, last opened first, at most 10). These settings are shared by all databases.
 
 Each database has two tables:
-- **`words`** — id, word, meaning, topic, description (Markdown, not shown in notifications), times_shown, last_shown, created_at
+- **`words`** — id, word, meaning, topic (foreign key to `topics.topic`, cascades on rename and delete), description (Markdown, not shown in notifications), times_shown, last_shown, created_at
 - **`topics`** — id, topic (unique), is_active
 
 ### Other
@@ -91,7 +93,7 @@ Each database has two tables:
 ## Routes
 
 - `/` — WordsPage (add words, manage topics)
-- `/wordbook/:topicId` — WordbookPage (view, search, edit and delete a topic's words)
+- `/wordbook/:topicId` — WordbookPage (rename or delete a topic; view, search, edit and delete its words)
 - `/settings` — SettingsPage (appearance and notification settings)
 
 ## Component Conventions

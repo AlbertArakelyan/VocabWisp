@@ -23,7 +23,7 @@
 - **Learn while you work**: a word, its meaning and its topic pop up as a notification, as often as you like
 - **Organized**: group words by topic, and switch topics on or off depending on what you're learning
 - **Examples at hand**: give a word a description with bold, italic and lists, for example sentences that use it
-- **Easy to manage**: search, sort, edit and delete the words in any topic
+- **Easy to manage**: search, sort, edit and delete the words in any topic, and rename or delete the topic itself
 - **Out of the way**: close the window and VocabWisp keeps running in the tray
 - **Private**: your words stay on your computer, with no account and no cloud
 
@@ -50,7 +50,7 @@
 2. On the **Words** page, add a word, its meaning and a topic. The description is optional and only shown in the app, not in notifications
 3. In **Settings**, choose how often you want a word, turn on **Receive vocabulary pings**, and click **Save Settings**
 
-That's it. You get words from every topic that's switched on, and new topics start on. Switch a topic off on the **Words** page to pause it, or click its name to see and change its words. To stop VocabWisp completely, right-click its tray icon and choose **Quit**.
+That's it. You get words from every topic that's switched on, and new topics start on. Switch a topic off on the **Words** page to pause it, or click its name to see and change its words, rename it, or delete it together with its words. To stop VocabWisp completely, right-click its tray icon and choose **Quit**.
 
 You can keep separate databases, for example one per language. Create, open and switch between them in **Settings**. Only one is open at a time, and VocabWisp reopens the last one when it starts.
 
@@ -69,6 +69,7 @@ The header row is optional, and words without a topic go to `general`. Words you
 - [x] Add words and group them by topic
 - [x] Upload words from a CSV file
 - [x] Search, sort, edit and delete words
+- [x] Rename and delete topics
 - [x] Descriptions with bold, italic and lists
 - [x] Notifications at an interval you choose
 - [x] Keep running in the tray

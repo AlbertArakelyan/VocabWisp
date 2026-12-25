@@ -55,6 +55,16 @@ pub fn toggle_topic(state: State<'_, DbState>, topic: String) -> Result<bool, St
 }
 
 #[tauri::command]
+pub fn rename_topic(state: State<'_, DbState>, id: i64, topic: String) -> Result<(), String> {
+    state.with_conn(|conn| db::rename_topic(conn, id, &topic))
+}
+
+#[tauri::command]
+pub fn delete_topic(state: State<'_, DbState>, id: i64) -> Result<(), String> {
+    state.with_conn(|conn| db::delete_topic(conn, id))
+}
+
+#[tauri::command]
 pub fn get_databases(
     config: State<'_, ConfigState>,
     state: State<'_, DbState>,

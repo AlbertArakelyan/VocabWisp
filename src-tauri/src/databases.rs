@@ -136,7 +136,11 @@ pub fn open(path: &str) -> Result<OpenDatabase, String> {
 /// Leaves out the flag that creates missing files.
 fn connect(path: &Path) -> Result<Connection, String> {
     let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-    Connection::open_with_flags(path, flags).map_err(|e| e.to_string())
+    let conn = Connection::open_with_flags(path, flags).map_err(|e| e.to_string())?;
+    // SQLite keeps this per connection. Deleting a topic relies on it.
+    conn.pragma_update(None, "foreign_keys", true)
+        .map_err(|e| e.to_string())?;
+    Ok(conn)
 }
 
 #[cfg(test)]
@@ -215,6 +219,66 @@ mod tests {
         db::update_word(&opened.conn, old.id, "hello", "bonjour", "**hi**").unwrap();
         drop(opened);
         assert_eq!(word(&path).description, "**hi**");
+    }
+
+    #[test]
+    fn opening_an_older_database_relates_its_words_to_topics() {
+        let dir = TempDir::new();
+        let path = path_in(&dir, "old.db");
+        // The schema of 0.5.0, with a word whose topic is missing.
+        Connection::open(&path)
+            .unwrap()
+            .execute_batch(
+                "CREATE TABLE words (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    word TEXT NOT NULL,
+                    meaning TEXT NOT NULL,
+                    topic TEXT DEFAULT 'general',
+                    description TEXT NOT NULL DEFAULT '',
+                    times_shown INTEGER DEFAULT 0,
+                    last_shown DATETIME,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE TABLE topics (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    topic TEXT UNIQUE,
+                    is_active BOOLEAN DEFAULT 1
+                );
+                INSERT INTO topics (topic, is_active) VALUES ('fr', 0);
+                INSERT INTO words VALUES
+                    (3, 'hello', 'bonjour', 'fr', '**hi**', 5, '2026-01-02', '2026-01-01'),
+                    (7, 'hola', 'hello', 'lost', '', 0, NULL, '2026-01-03');",
+            )
+            .unwrap();
+
+        let rows = |conn: &Connection| -> Vec<String> {
+            conn.prepare(
+                "SELECT id || '|' || word || '|' || meaning || '|' || topic || '|' || description
+                        || '|' || times_shown || '|' || quote(last_shown) || '|' || created_at
+                 FROM words ORDER BY id",
+            )
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+        };
+        let expected = [
+            "3|hello|bonjour|fr|**hi**|5|'2026-01-02'|2026-01-01",
+            "7|hola|hello|lost||0|NULL|2026-01-03",
+        ];
+        assert_eq!(rows(&open(&path).unwrap().conn), expected);
+
+        // Opening it again changes nothing.
+        let conn = open(&path).unwrap().conn;
+        assert_eq!(rows(&conn), expected);
+
+        let topics = db::get_topics(&conn).unwrap();
+        let fr = topics.iter().find(|t| t.topic == "fr").unwrap();
+        assert!(!fr.is_active);
+        assert!(topics.iter().any(|t| t.topic == "lost"));
+        db::delete_topic(&conn, fr.id).unwrap();
+        assert_eq!(rows(&conn), expected[1..]);
     }
 
     #[test]
