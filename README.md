@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./public/vocabwisp_logo_1024_square.png" alt="VocabWisp" width="138" height="138">
+  <img src="./public/vocabwisp_logo.svg" alt="VocabWisp" width="138" height="138">
   <h1>VocabWisp</h1>
   <div align="center">
     <img src="https://img.shields.io/github/v/release/AlbertArakelyan/VocabWisp?color=blue&style=flat-square" alt="Latest release">
@@ -18,7 +18,7 @@
   <img src="./resources/vocabwisp-screenshot.png" alt="VocabWisp main screen with the word form and a list of topics" width="800">
 </div>
 
-## <img height="18" src="https://octicons-col.vercel.app/sparkle/c0392b"> Features
+## <img height="18" src="https://octicons-col.vercel.app/sparkle/8c9eeb"> Features
 
 - **Learn while you work**: a word, its meaning and its topic pop up as a notification, as often as you like
 - **Organized**: group words by topic, and switch topics on or off depending on what you're learning
@@ -27,7 +27,7 @@
 - **Out of the way**: close the window and VocabWisp keeps running in the tray
 - **Private**: your words stay on your computer, with no account and no cloud
 
-## <img height="18" src="https://octicons-col.vercel.app/download/c0392b"> Installation & Setup
+## <img height="18" src="https://octicons-col.vercel.app/download/8c9eeb"> Installation & Setup
 
 1. Download the installer for your system from [GitHub Releases](https://github.com/AlbertArakelyan/VocabWisp/releases/latest):
 
@@ -44,7 +44,7 @@
 
 > For detailed instructions, including what to do if your system shows a warning, check [resources/INSTALLATION.md](./resources/INSTALLATION.md).
 
-## <img height="18" src="https://octicons-col.vercel.app/rocket/c0392b"> Getting Started
+## <img height="18" src="https://octicons-col.vercel.app/rocket/8c9eeb"> Getting Started
 
 1. Create your database: type a name and choose the folder to keep it in
 2. On the **Words** page, add a word, its meaning and a topic. The description is optional and only shown in the app, not in notifications
@@ -64,7 +64,7 @@ hola,hello,Spanish,
 
 The header row is optional, and words without a topic go to `general`. Words you already have, in any topic, are skipped, and upper and lower case count as the same.
 
-## <img height="18" src="https://octicons-col.vercel.app/project-roadmap/c0392b"> Roadmap
+## <img height="18" src="https://octicons-col.vercel.app/project-roadmap/8c9eeb"> Roadmap
 
 - [x] Add words and group them by topic
 - [x] Upload words from a CSV file
@@ -76,10 +76,10 @@ The header row is optional, and words without a topic go to `general`. Words you
 - [x] Separate databases, saved where you choose
 - [ ] Spaced repetition, so words come back at the right time instead of at random
 
-## <img height="18" src="https://octicons-col.vercel.app/code/c0392b"> Development
+## <img height="18" src="https://octicons-col.vercel.app/code/8c9eeb"> Development
 
 Want to build VocabWisp yourself or work on the code? See [DEV_README.md](./DEV_README.md).
 
-## <img height="18" src="https://octicons-col.vercel.app/law/c0392b"> License
+## <img height="18" src="https://octicons-col.vercel.app/law/8c9eeb"> License
 
 Published under the [MIT License](./LICENSE). Feel free to use it and contribute.

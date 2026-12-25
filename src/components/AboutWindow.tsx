@@ -18,9 +18,9 @@ const AboutWindow = () => {
       <Card>
         <div className="flex items-center gap-3">
           <img
-            src="/vocabwisp_logo_1024_square.png"
+            src="/vocabwisp_logo.svg"
             alt="VocabWisp"
-            className="h-10 rounded-button"
+            className="h-10"
           />
           <span className="text-title-2">VocabWisp</span>
         </div>
