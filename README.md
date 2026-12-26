@@ -15,7 +15,7 @@
 </div>
 
 <div align="center">
-  <img src="./resources/vocabwisp-screenshot.png" alt="VocabWisp main screen with the word form and a list of topics" width="800">
+  <img src="./resources/vocabwisp-screenshot.png" alt="VocabWisp main screen with the word form, the CSV upload and a list of topics" width="800">
 </div>
 
 ## <img height="18" src="https://octicons-col.vercel.app/sparkle/8c9eeb"> Features
